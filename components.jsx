@@ -26,10 +26,9 @@ function Header({ activeId, onNavClick, dark, onToggleDark }) {
   return (
     <header className="header">
       <a href="#accueil" className="header-logo" onClick={(e) => {e.preventDefault();go('accueil');}}>
-        <img src="assets/logo.png" alt="Jules Le Gars" />
+        <img src="assets/logo.png" alt="" />
         <div>
           <div className="name">Jules Le Gars</div>
-          <div className="role">Élève ingénieur en conception bois</div>
         </div>
       </a>
       <button
