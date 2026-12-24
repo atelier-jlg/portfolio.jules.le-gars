@@ -18,15 +18,17 @@
   --accent-soft:  #d49b6a;
   --accent-text:  #96502f;       /* accent lisible en petit texte */
   /* Sections vertes (Parcours, Contact) : sauge clair le jour, vert profond la nuit */
-  --deep:           #c1cab0;
-  --on-deep:        #1a1d16;
-  --on-deep-soft:   #2c3126;
-  --on-deep-mute:   #434a3a;
-  --on-deep-accent: #7d3b20;
-  --deep-line:      rgba(45, 53, 40, 0.26);
-  --deep-panel:     rgba(255, 255, 255, 0.26);
-  --deep-mark:      rgba(45, 53, 40, 0.05);
-  --deep-shadow:    rgba(45, 53, 40, 0.16);
+  /* Parcours et Contact : fond sapin, même en mode jour. Le contraste avec les
+     sections crème porte le rythme de la page. */
+  --deep:           #263428;
+  --on-deep:        #e7e0d0;
+  --on-deep-soft:   #cfccbf;
+  --on-deep-mute:   #adb7a1;
+  --on-deep-accent: #dc906a;
+  --deep-line:      rgba(151, 161, 139, 0.28);
+  --deep-panel:     rgba(240, 235, 224, 0.05);
+  --deep-mark:      rgba(151, 161, 139, 0.07);
+  --deep-shadow:    rgba(0, 0, 0, 0.25);
   --paper-shadow: 0 1px 0 rgba(45, 53, 40, 0.06),
                   0 2px 8px rgba(45, 53, 40, 0.04);
 
@@ -107,7 +109,7 @@
 html, body { margin: 0; padding: 0; }
 
 html {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
   scroll-behavior: smooth;
   scroll-padding-top: 0; /* chaque section remplit l'écran, son padding laisse la place de la barre */
 }
@@ -352,6 +354,7 @@ a { color: inherit; }
 /* Téléphone : feuilles minuscules, on garde le balancement mais pas le frémissement (batterie) */
 @media (max-width: 700px) {
   .vine-leaf.open, .vine-flower.open { animation: none; }
+  .vine-stem { stroke-width: 2; }
 }
 @keyframes vine-gust {
   0%, 100% { transform: rotate(0deg); }
@@ -391,7 +394,8 @@ a { color: inherit; }
 .hero-text {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  /* centre sur la hauteur, comme la colonne photo : les deux blocs se repondent */
+  justify-content: center;
   padding-top: 24px;
 }
 
@@ -427,11 +431,13 @@ a { color: inherit; }
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  margin-top: 40px;
+  margin-top: 28px;
 }
 .hero-stats {
-  display: flex;
-  gap: 36px;
+  /* trois reperes sur une seule ligne ; ils se replient en deux colonnes sur telephone */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, max-content));
+  gap: 18px 44px;
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.06em;
@@ -445,6 +451,16 @@ a { color: inherit; }
   letter-spacing: -0.01em;
   margin-top: 4px;
 }
+.hero-stats .v a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: color var(--t-fast), text-decoration-color var(--t-fast);
+}
+.hero-stats .v a:hover,
+.hero-stats .v a:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
 
 /* Photo column */
 .hero-photo {
@@ -458,7 +474,6 @@ a { color: inherit; }
 .hero-photo-frame {
   width: 100%;
   aspect-ratio: 4 / 5;
-  max-height: calc(100vh - 264px);
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--cream-2);
@@ -474,17 +489,6 @@ a { color: inherit; }
   /* subtle warm tone to harmonise with cream paper */
   filter: saturate(0.92) contrast(1.02);
 }
-.hero-photo .caption {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-mute);
-  margin-top: 12px;
-  display: flex;
-  justify-content: space-between;
-}
-
 /* ====================================================================
    Section 2 - CV
    ==================================================================== */
@@ -510,10 +514,11 @@ a { color: inherit; }
   font-weight: 400;
 }
 .cv-intro {
-  font-size: 16px;
-  line-height: 1.65;
-  color: var(--on-deep-mute);
-  max-width: 72ch;
+  font-size: 17.5px;
+  font-weight: 500;
+  line-height: 1.62;
+  color: var(--on-deep-soft);
+  max-width: 70ch;
 }
 
 .cv-grid {
@@ -524,8 +529,9 @@ a { color: inherit; }
 }
 .cv-col h3 {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--on-deep-mute);
   margin-bottom: 24px;
@@ -556,26 +562,30 @@ a { color: inherit; }
 }
 .timeline-item .year {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--on-deep-accent);
   margin-bottom: 4px;
 }
 .timeline-item .title {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 24px;
+  font-weight: 600;
   color: var(--on-deep);
   letter-spacing: -0.015em;
   margin-bottom: 4px;
 }
 .timeline-item .place {
-  font-size: 14px;
-  color: var(--on-deep-mute);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--on-deep-soft);
   margin-bottom: 8px;
 }
 .timeline-item .desc {
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.6;
   color: var(--on-deep-soft);
 }
 .timeline-item .tags {
@@ -1201,7 +1211,9 @@ image-slot {
   .carousel-controls { gap: 12px; white-space: nowrap; }
   .carousel-dots { flex: 1; min-width: 0; justify-content: center; gap: 4px; }
   .carousel-dots .dot { flex: 0 1 18px; }
-  .hero-stats { flex-wrap: wrap; gap: 16px 28px; }
+  .hero-stats { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .hero-stats > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); align-items: baseline; }
+  .hero-stats .v { margin-top: 0; font-size: clamp(14px, 4.4vw, 17px); white-space: nowrap; }
 }
 
 /* Place du bouton de descente en bas de la section */
@@ -1213,12 +1225,23 @@ image-slot {
   .hero-text, .hero-photo { padding-top: 1.4vh; }
   .hero-bio { font-size: clamp(15px, 2.2vh, 18px); line-height: 1.5; margin-top: 2vh; }
   .hero-bottom { margin-top: 1.6vh; }
+  .hero-stats { gap: 1vh 44px; }
+  .hero-stats .v { font-size: 20px; margin-top: 2px; }
   .company-text h2 { font-size: min(6vw, 8.5vh); margin-bottom: 2vh; }
   .company-text .lead { font-size: clamp(15px, 2.2vh, 18px); line-height: 1.5; margin-bottom: 1.8vh; }
   .company-text .body { font-size: 14px; line-height: 1.5; }
   .company-meta { gap: 1.4vh 20px; margin-top: 2.4vh; padding-top: 2vh; }
   .company-meta .item .v { font-size: 19px; }
   .sketch svg { max-height: 62vh; }
+}
+
+/* Le portrait garde ses proportions : sur un écran peu haut, c'est la largeur
+   du cadre qui cède, pour que la photo tienne entière au lieu d'être rognée. */
+@media (min-width: 1101px) {
+  .hero-photo-frame {
+    width: min(100%, calc((100vh - 248px) * 0.8));
+    margin-inline: auto;
+  }
 }
 
 /* Contact : tout tient sur un écran d'ordinateur */
@@ -1232,4 +1255,9 @@ image-slot {
   .contact-chips { margin-top: 0; }
   .chip { padding: clamp(12px, 2vh, 18px) 22px; }
   .footer-bottom { margin-top: clamp(16px, 3vh, 40px); padding-top: 12px; }
+}
+
+/* Téléphone, en portrait comme en paysage : pas de menu, la page se lit au doigt */
+@media (max-width: 640px), (max-width: 1000px) and (max-height: 500px) {
+  .nav-toggle, .nav, .nav.open { display: none; }
 }

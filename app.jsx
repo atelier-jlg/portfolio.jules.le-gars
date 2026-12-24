@@ -44,11 +44,11 @@ function App() {
     return () => obs.disconnect();
   }, []);
 
-  /* Molette, sur ordinateur : au bord d'une section, un cran suffit pour passer à la suivante,
+  /* Molette, sur ordinateur : au bord d'une section, un geste net fait passer à la suivante,
      calée pile sur l'écran. À l'intérieur d'une section plus haute que l'écran, défilement normal. */
   useEffectApp(() => {
     const desktop = window.matchMedia('(min-width: 1101px)');
-    let target = null, lastWheel = 0, startedAt = 0, arrivedAt = 0;
+    let target = null, lastWheel = 0, startedAt = 0, arrivedAt = 0, voidRun = 0, voidAt = 0, voidDown = null;
     const onWheel = (e) => {
       if (!desktop.matches || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       const now = performance.now(), gap = now - lastWheel;
@@ -76,7 +76,16 @@ function App() {
         e.preventDefault();            // dernier cran : on s'arrête pile au bord
         target = window.scrollY + (down ? left : -left);
       } else {
+        /* Bord de section : la molette tourne d'abord dans le vide. Le saut
+           ne part qu'une fois le geste clairement voulu, sinon on change de
+           section sans l'avoir demandé. */
         e.preventDefault();
+        if (now - voidAt > 420 || voidDown !== down) voidRun = 0;
+        voidAt = now;
+        voidDown = down;
+        voidRun += step;
+        if (voidRun < Math.max(140, vh * 0.22)) return;
+        voidRun = 0;
         target = window.scrollY + (down ? next.top : next.bottom - vh);
       }
       target = Math.round(target);

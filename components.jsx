@@ -43,6 +43,8 @@ function NameTwig() {
   );
 }
 
+const SHOW_THEME_TOGGLE = false; // bouton jour/nuit : visible dans l'aperçu seulement
+
 function Header({ activeId, onNavClick, dark, onToggleDark }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -73,10 +75,11 @@ function Header({ activeId, onNavClick, dark, onToggleDark }) {
         {menuOpen ? 'Fermer' : 'Menu'}
       </button>
       <nav id="nav-principale" className={`nav ${menuOpen ? 'open' : ''}`}>
+        {SHOW_THEME_TOGGLE &&
         <button type="button" className="theme-toggle" onClick={onToggleDark}
                 aria-label={dark ? 'Passer en mode jour' : 'Passer en mode nuit'}>
           {dark ? 'Jour' : 'Nuit'}
-        </button>
+        </button>}
         {NAV_SECTIONS.map((s) =>
         <a key={s.id}
         href={`#${s.id}`}
@@ -244,7 +247,7 @@ function Footer() {
         <div className="contact-chips">
           <div className="chip">
             <span className="k">Basé à</span>
-            <span className="v">Nantes · Saint-Herblain</span>
+            <span className="v">Nantes</span>
           </div>
         </div>
       </div>

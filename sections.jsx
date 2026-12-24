@@ -14,7 +14,7 @@ function Hero() {
             </h1>
 
             <p className="hero-bio">
-              Élève ingénieur à l'<strong>École Supérieure du Bois</strong>, en alternance chez <strong>VINCI Construction</strong>. Je crois qu'on peut construire et réhabiliter de manière plus responsable, sans sacrifier le confort ni la qualité d'usage. Un bâtiment, avant d'être une structure, est un espace vécu : c'est cet équilibre entre sobriété carbone, ancrage et habitabilité que je cherche à mettre au cœur de ma pratique.
+              Élève ingénieur à l'<strong>École Supérieure du Bois</strong>, en alternance chez <strong>VINCI Construction</strong>. J'ai la conviction que l'on peut construire et réhabiliter de manière plus responsable, sans sacrifier le confort ni la qualité d'usage. Je pense qu'un bâtiment mérite que l'on trouve un équilibre entre sobriété, technique et habitabilité. Je cherche à mettre cette pensée au cœur de ma pratique.
             </p>
           </div>
 
@@ -25,12 +25,16 @@ function Hero() {
                 <span className="v">1 / 3</span>
               </div>
               <div>
-                Statut
-                <span className="v">Alternant</span>
+                Formation
+                <span className="v">
+                  <a href="https://www.esb-campus.fr/" target="_blank" rel="noopener noreferrer">École Supérieure du Bois</a>
+                </span>
               </div>
               <div>
                 Entreprise
-                <span className="v">VINCI Construction</span>
+                <span className="v">
+                  <a href="https://france.vinci-construction.com/fr/expertises/batiment/" target="_blank" rel="noopener noreferrer">VINCI Construction</a>
+                </span>
               </div>
             </div>
           </div>
@@ -39,10 +43,6 @@ function Hero() {
         <div className="hero-photo">
           <div className="hero-photo-frame">
             <img src="assets/portrait.webp" alt="Jules Le Gars" />
-          </div>
-          <div className="caption">
-            <span>JLG · Portrait</span>
-            <span>↳ 2026</span>
           </div>
         </div>
       </div>
@@ -67,9 +67,9 @@ function CV() {
           Un parcours <em>concret,</em><br />pensé pour bâtir.
         </h2>
         <p className="cv-intro">
-          Du lycée au terrain, j'ai construit un cheminement qui mêle exigence académique
-          et terrain. Chaque étape m'a rapproché du métier que je veux exercer :
-          ingénieur, attentif aux matériaux qui composent l'habitat et aux enjeux environnementaux.
+          Des bancs de l'école jusqu'à ce jour, je construis pas à pas mes expériences en mêlant
+          exigences académiques et professionnelles. Chaque étape me rapproche du métier que je veux
+          exercer : ingénieur, attentif aux matériaux qui composent l'habitat et aux enjeux environnementaux.
         </p>
       </div>
 

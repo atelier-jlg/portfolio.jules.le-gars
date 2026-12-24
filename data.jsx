@@ -13,7 +13,7 @@ const ETUDES = [
   {
     year: '2026 → à ce jour',
     title: 'Cycle Ingénieur ESB',
-    place: 'École Supérieure du Bois, Nantes | En alternance, parcours Conception Bois',
+    place: 'École Supérieure du Bois, Nantes | En alternance, parcours Construction',
     desc: "Cycle ingénieur orienté conception et dimensionnement de structures bois, construction durable et résistance des matériaux. Une suite naturelle au BUT, vers une expertise plus pointue.",
     tags: ['Conception bois', 'RDM', 'Construction durable'],
   },
@@ -73,7 +73,12 @@ const EXPERIENCES = [
 
 /* Photos de l'entreprise : { src: 'assets/…webp', caption: '…' }
    Tant que la liste est vide, un dessin s'affiche à la place du carrousel. */
-const COMPANY_PHOTOS = [];
+const COMPANY_PHOTOS = [
+  { src: 'assets/vinci-1.webp', caption: 'Logements · façade brique et bois' },
+  { src: 'assets/vinci-2.webp', caption: 'Résidence · bardage sombre, balcons bois' },
+  { src: 'assets/vinci-3.webp', caption: 'Gros œuvre · ferraillage d’un plancher' },
+  { src: 'assets/vinci-4.webp', caption: 'Suivi de chantier · plan d’implantation' },
+];
 
 Object.assign(window, {
   NAV_SECTIONS, ETUDES, EXPERIENCES, COMPANY_PHOTOS,

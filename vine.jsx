@@ -124,6 +124,7 @@ function growBark(d, width, length) {
   for (let l = 0; l < length; l += step) {
     const p = probe.getPointAtLength(l), q = probe.getPointAtLength(l + step);
     bark.push({
+      p: [p.x, p.y], q: [q.x, q.y],
       d: `M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${q.x.toFixed(1)} ${q.y.toFixed(1)}`,
       at: (l + step) / total,
       w: (width + (1.4 - width) * Math.pow(l / length, 0.7)).toFixed(1),
@@ -193,12 +194,12 @@ function buildVines() {
   const small = w < 700;
   const inset = gutter * (small ? 0.27 : 0.33);  // ligne moyenne des lianes, depuis le bord
   const amp = gutter * (small ? 0.18 : 0.19);    // ampleur maximale des ondulations
-  const size = small ? 17 : Math.min(40, 18 + gutter * 0.19); // longueur des feuilles
-  const k = small ? 0.6 : 1;
+  const size = small ? 21.25 : Math.min(40, 18 + gutter * 0.19); // longueur des feuilles
+  const k = small ? 0.75 : 1;
 
-  /* Le pied se place au bout de « Contact », ou du bouton Menu sur petit écran */
+  /* Le pied se place au bout de « Contact », du bouton Menu sur tablette, ou au bord de la page sur téléphone */
   const anchor = [document.querySelector('.nav a:last-child'), document.querySelector('.nav-toggle')]
-    .map((el) => el.getBoundingClientRect()).find((r) => r.width > 0);
+    .map((el) => el.getBoundingClientRect()).find((r) => r.width > 0) || { right: w - gutter };
   const base = { x: anchor.right - 8 * k, y: top };
   const edge = w - inset;
 
@@ -223,6 +224,7 @@ function buildVines() {
     const d = smoothPath(pts);
     vines.push({
       d, tone: s.tone, delay: s.delay, flowers: [],
+      pts, // points d'appui, pour pouvoir replier le brin sous le curseur
       leaves: growLeaves(d, size, n * 100, (26 + 9 * n) * k),
       bark: growBark(d, s.trunk * k, (edge - start) * 1.5),
     });
@@ -249,7 +251,7 @@ function buildVines() {
     const p = probe.getPointAtLength(probe.getTotalLength() * at);
     vine.flowers.push({
       x: p.x, y: p.y, n, start: VINE_DURATION + spot.y * FLOWER_SPREAD,
-      s: (small ? 30 : Math.min(66, 38 + gutter * 0.22)) * (0.85 + 0.3 * rand(n + 710)),
+      s: (small ? 37.5 : Math.min(66, 38 + gutter * 0.22)) * (0.85 + 0.3 * rand(n + 710)),
       ...growRaceme(n * 90 + 720),
     });
   });
@@ -350,6 +352,179 @@ function Vine() {
     return () => cancelAnimationFrame(frame);
   }, [plant]);
 
+  /* Le curseur repousse la liane : les brins se deforment, et tout ce qui y pousse
+     suit le meme champ de deplacement, donc reste accroche. Ordinateur seulement. */
+  React.useEffect(() => {
+    if (!plant) return;
+    const wide = window.matchMedia('(min-width: 1101px)');
+    const touch = window.matchMedia('(pointer: coarse), (hover: none)');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!wide.matches || touch.matches || calm.matches) return;
+    const REACH = 240; // rayon d'influence, en pixels
+    const PUSH = 5.5; // ecart maximal au plus pres du curseur
+    const EASE = 0.16; // le curseur suivi est en retard sur le vrai : le mouvement est souple
+    const strands = [...svgRef.current.querySelectorAll('.vine-strand')];
+    const groups = strands.map((g, i) => {
+      const v = plant.vines[i];
+      if (!v) return null;
+      const bark = [...g.querySelectorAll('.vine-bark')];
+      const hung = [...g.querySelectorAll('.vine-shy')];
+      if (bark.length !== v.bark.length || hung.length !== v.leaves.length + v.flowers.length) return null;
+      const xs = v.pts.map(q => q[0]),
+        ys = v.pts.map(q => q[1]);
+      return {
+        stem: g.querySelector('.vine-stem'),
+        d0: v.d,
+        pts: v.pts,
+        bark: bark.map((el, j) => ({
+          el,
+          p: v.bark[j].p,
+          q: v.bark[j].q,
+          d0: v.bark[j].d,
+          bent: false
+        })),
+        hung: hung.map((el, j) => {
+          const src = j < v.leaves.length ? v.leaves[j] : v.flowers[j - v.leaves.length];
+          return {
+            el,
+            x: src.x,
+            y: src.y,
+            bent: false
+          };
+        }),
+        box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
+        bent: false
+      };
+    }).filter(Boolean);
+    if (!groups.length) return;
+    let tx = -1e5,
+      ty = -1e5,
+      tk = 0,
+      cx = -1e5,
+      cy = -1e5,
+      k = 0,
+      frame = 0;
+    const o = [0, 0];
+    /* Deplacement d'un point : repousse du curseur, nul au-dela du rayon */
+    const field = (x, y) => {
+      const dx = x - cx,
+        dy = y - cy,
+        d2 = dx * dx + dy * dy;
+      if (k < 0.004 || d2 >= REACH * REACH) {
+        o[0] = o[1] = 0;
+        return false;
+      }
+      const d = Math.sqrt(d2);
+      if (d < 0.5) {
+        o[0] = o[1] = 0; // pile sous le curseur : rien ne bouge, sinon le sens s'inverse d'un coup
+        return false;
+      }
+      /* Cloche qui s'annule au centre comme au bord, maximale au tiers du rayon.
+         6.75 ramene ce maximum a 1, donc l'ecart maximal reste PUSH. */
+      const u = d / REACH;
+      const f = 6.75 * u * (1 - u) * (1 - u) * PUSH * k;
+      o[0] = dx / d * f;
+      o[1] = dy / d * f;
+      return f > 0.04;
+    };
+    const relax = g => {
+      if (!g.bent) return;
+      g.stem.setAttribute('d', g.d0);
+      g.bark.forEach(b => {
+        if (b.bent) {
+          b.el.setAttribute('d', b.d0);
+          b.bent = false;
+        }
+      });
+      g.hung.forEach(h => {
+        if (h.bent) {
+          h.el.style.translate = '';
+          h.bent = false;
+        }
+      });
+      g.bent = false;
+    };
+    const bend = g => {
+      let any = false;
+      const moved = g.pts.map(q => {
+        if (field(q[0], q[1])) any = true;
+        return [q[0] + o[0], q[1] + o[1]];
+      });
+      g.stem.setAttribute('d', any ? smoothPath(moved) : g.d0);
+      for (const b of g.bark) {
+        const live = field(b.p[0], b.p[1]);
+        const px = b.p[0] + o[0],
+          py = b.p[1] + o[1];
+        const live2 = field(b.q[0], b.q[1]);
+        if (live || live2) {
+          b.el.setAttribute('d', `M${px.toFixed(1)} ${py.toFixed(1)}L${(b.q[0] + o[0]).toFixed(1)} ${(b.q[1] + o[1]).toFixed(1)}`);
+          b.bent = any = true;
+        } else if (b.bent) {
+          b.el.setAttribute('d', b.d0);
+          b.bent = false;
+        }
+      }
+      for (const h of g.hung) {
+        if (field(h.x, h.y)) {
+          h.el.style.translate = `${o[0].toFixed(2)}px ${o[1].toFixed(2)}px`;
+          h.bent = any = true;
+        } else if (h.bent) {
+          h.el.style.translate = '';
+          h.bent = false;
+        }
+      }
+      g.bent = any;
+    };
+    const step = () => {
+      cx += (tx - cx) * EASE;
+      cy += (ty - cy) * EASE;
+      k += (tk - k) * EASE;
+      const settled = Math.abs(tx - cx) < 0.4 && Math.abs(ty - cy) < 0.4 && Math.abs(tk - k) < 0.004;
+      if (settled) {
+        cx = tx;
+        cy = ty;
+        k = tk;
+      }
+      for (const g of groups) {
+        const near = k > 0.004 && cx > g.box[0] - REACH && cx < g.box[2] + REACH && cy > g.box[1] - REACH && cy < g.box[3] + REACH;
+        if (near) bend(g);else relax(g);
+      }
+      frame = settled ? 0 : requestAnimationFrame(step);
+    };
+    const wake = () => {
+      if (!frame) frame = requestAnimationFrame(step);
+    };
+    const onMove = e => {
+      if (tk === 0) {
+        cx = e.clientX; // on arrive sans faire voyager la deformation depuis le bord
+        cy = e.clientY;
+      }
+      tx = e.clientX;
+      ty = e.clientY;
+      tk = 1;
+      wake();
+    };
+    const onLeave = () => {
+      tk = 0;
+      wake();
+    };
+    window.addEventListener('pointermove', onMove, {
+      passive: true
+    });
+    document.addEventListener('pointerleave', onLeave);
+    window.addEventListener('blur', onLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('blur', onLeave);
+      groups.forEach(g => {
+        g.bent = true;
+        relax(g);
+      });
+    };
+  }, [plant]);
+
   return (
     <>
     <svg className="vine" ref={svgRef} aria-hidden="true">
@@ -364,7 +539,7 @@ function Vine() {
           <path className="vine-stem" d={v.d} pathLength="1" />
           {v.bark.map((b, j) => <path key={`b${j}`} className="vine-bark" d={b.d} strokeWidth={b.w} />)}
           {v.leaves.map((l, j) => (
-            <g key={j} transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.r.toFixed(0)}) scale(${(l.s / 100).toFixed(3)} ${((l.s * l.flip) / 100).toFixed(3)})`}>
+            <g key={j} className="vine-shy" transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.r.toFixed(0)}) scale(${(l.s / 100).toFixed(3)} ${((l.s * l.flip) / 100).toFixed(3)})`}>
               <g className="vine-leaf" style={{
                 color: leafColor(0, l.tint),
                 animationDuration: `${2.9 + 2.5 * rand(j + 0.4)}s`,
@@ -381,7 +556,7 @@ function Vine() {
             </g>
           ))}
           {v.flowers.map((fl, j) => (
-            <g key={`f${j}`} transform={`translate(${fl.x.toFixed(1)} ${fl.y.toFixed(1)}) scale(${(fl.s / 100).toFixed(3)})`}>
+            <g key={`f${j}`} className="vine-shy" transform={`translate(${fl.x.toFixed(1)} ${fl.y.toFixed(1)}) scale(${(fl.s / 100).toFixed(3)})`}>
               <g className="vine-flower" data-n={fl.n} style={{ animationDuration: `${(5 + 2 * rand(j + i + 0.6)).toFixed(1)}s` }}>
                 <path className="flower-axis" d={fl.axis} pathLength="1" />
                 {fl.florets.map((b) => (
