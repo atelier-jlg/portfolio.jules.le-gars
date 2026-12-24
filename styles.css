@@ -354,6 +354,7 @@ a { color: inherit; }
   padding: 8px 4px 12px;
 }
 .vine-debug label { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+.vine-debug label:first-child { grid-column: 1 / -1; } /* pousse, sur toute la largeur */
 .vine-debug output { font-variant-numeric: tabular-nums; }
 .vine-debug input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
 @media (max-width: 640px) { .footer:has(.footer-bottom) { padding-bottom: 170px; } } /* TEMPORAIRE : place du panneau */

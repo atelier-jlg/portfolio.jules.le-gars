@@ -202,6 +202,7 @@ function buildVines() {
 /* === TEMPORAIRE : panneau de vérification, à retirer avant la mise en ligne ===
    Les valeurs retenues iront dans styles.css (section Brise). */
 const BREEZE = [
+  { key: 'grow',      label: 'Pousse, vitesse', min: 20, max: 1000, def: 100 },
   { key: 'sway',      label: 'Balancement des brins, force', max: 800, def: 100 },
   { key: 'swaySpeed', label: 'Balancement des brins, vitesse', min: 20, max: 500, def: 100 },
   { key: 'leaf',      label: 'Frémissement des feuilles, force', max: 800, def: 100 },
@@ -209,19 +210,24 @@ const BREEZE = [
   { key: 'gust',      label: "Rafales d'ensemble, force", max: 400, def: 100 },
   { key: 'gustSpeed', label: "Rafales d'ensemble, vitesse", min: 20, max: 500, def: 100 },
 ];
+const growTime = (percent) => { // durée totale de la pousse
+  const s = Math.round((VINE_DURATION * 100) / percent);
+  return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${String(s % 60).padStart(2, '0')}` : ''}`;
+};
 const BREEZE_KEY = 'jlg-brise-2';
 const BREEZE_DEFAULTS = Object.fromEntries(BREEZE.map((b) => [b.key, b.def]));
 
-function VineDebug({ svgRef, plant, jump }) {
+function VineDebug({ svgRef, plant, jump, speedRef }) {
   const [v, setV] = React.useState(() => {
     try { return { ...BREEZE_DEFAULTS, ...JSON.parse(sessionStorage.getItem(BREEZE_KEY)) }; }
     catch (_) { return BREEZE_DEFAULTS; }
   });
   const [copied, setCopied] = React.useState(false);
-  const summary = BREEZE.map((b) => `${b.label} : ${v[b.key]} %`).join('\n');
+  const summary = BREEZE.map((b) => `${b.label} : ${v[b.key]} %${b.key === 'grow' ? ` (${growTime(v.grow)})` : ''}`).join('\n');
 
   React.useEffect(() => {
     const svg = svgRef.current;
+    speedRef.current = v.grow / 100;
     ['sway', 'leaf', 'gust'].forEach((k) => svg.style.setProperty(`--${k}`, v[k] / 100));
     /* La vitesse passe par playbackRate : aucun à-coup pendant le réglage.
        Répété, car de nouvelles feuilles s'ouvrent pendant la pousse. */
@@ -264,7 +270,7 @@ function VineDebug({ svgRef, plant, jump }) {
           {BREEZE.map((b) => (
             <label key={b.key}>
               <span>{b.label}</span>
-              <output>{v[b.key]} %</output>
+              <output>{v[b.key]} %{b.key === 'grow' && ` · ${growTime(v.grow)}`}</output>
               <input type="range" min={b.min || 0} max={b.max} step="10" value={v[b.key]}
                      onChange={(e) => { const n = Number(e.target.value); setV((o) => ({ ...o, [b.key]: n })); }} />
             </label>
@@ -284,6 +290,7 @@ function Vine() {
   const svgRef = React.useRef(null);
   const elapsedRef = React.useRef(0); // conservé si la fenêtre est redimensionnée
   const pausedRef = React.useRef(false);
+  const speedRef = React.useRef(1); // vitesse de pousse, réglée par le panneau
   const jumpRef = React.useRef(() => {});
 
   /* Recalcule les tracés quand la fenêtre change */
@@ -339,7 +346,7 @@ function Vine() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let last, frame;
     const tick = (now) => {
-      elapsedRef.current += Math.min(0.1, Math.max(0, now - last) / 1000); // en pause si l'onglet est masqué
+      elapsedRef.current += speedRef.current * Math.min(0.1, Math.max(0, now - last) / 1000); // en pause si l'onglet est masqué
       last = now;
       draw(elapsedRef.current);
       if (elapsedRef.current < VINE_DURATION) frame = requestAnimationFrame(tick);
@@ -395,7 +402,7 @@ function Vine() {
     <svg className="vine vine-base" aria-hidden="true">
       {plant && plant.wood.map((d, i) => <path key={i} className="wood" d={d} />)}
     </svg>
-    <VineDebug svgRef={svgRef} plant={plant} jump={(t, paused) => jumpRef.current(t, paused)} />
+    <VineDebug svgRef={svgRef} plant={plant} speedRef={speedRef} jump={(t, paused) => jumpRef.current(t, paused)} />
     </>
   );
 }
