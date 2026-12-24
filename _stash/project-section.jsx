@@ -1,4 +1,4 @@
-/* === STASH — Section "Projet personnel" ============================
+/* === STASH - Section "Projet personnel" ============================
    Section mise de côté en attendant la finalisation d'un vrai projet.
    Pour la réactiver :
    1. Réintroduire la fonction Project() dans sections.jsx
@@ -7,8 +7,7 @@
    3. Dans data.jsx, remettre la ligne projet dans NAV_SECTIONS :
         { id: 'projet', num: '04', label: 'Projet' },
       et repasser Contact à num: '05'.
-   4. Dans components.jsx Footer(), repasser SectionMeta num="05".
-   5. Dans sections.jsx Company(), repasser ScrollNext à
+   4. Dans sections.jsx Company(), repasser ScrollNext à
         targetId="projet" label="Mon projet"
    ==================================================================== */
 
@@ -16,7 +15,6 @@ function Project() {
   return (
     <section className="section project" id="projet">
       <GridRules />
-      <SectionMeta num="04" label="Projet personnel — Maîtrise d'œuvre" />
 
       <div className="project-head">
         <h2>
@@ -25,7 +23,7 @@ function Project() {
         </h2>
         <p className="lead">
           Projet personnel de maîtrise d'œuvre : réhabilitation d'une dépendance agricole
-          en logement passif. Étude complète — relevé, structure, enveloppe, ACV. Une
+          en logement passif. Étude complète - relevé, structure, enveloppe, ACV. Une
           synthèse de tout ce que j'apprends, appliqué à un site que je connais.
         </p>
       </div>
@@ -34,7 +32,7 @@ function Project() {
         <div className="project-main">
           <image-slot
             id="project-main"
-            placeholder="Visuel 3D principal — projet Grange de Mauves"
+            placeholder="Visuel 3D principal - projet Grange de Mauves"
             shape="rounded"
             radius="18"
           />

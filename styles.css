@@ -1,10 +1,10 @@
 /* ====================================================================
-   Jules Le Gars — Portfolio
+   Jules Le Gars - Portfolio
    Design system : organique + éditorial + grille architecturale
    ==================================================================== */
 
 :root {
-  /* — Palette ————————————————————————————————— */
+  /* - Palette --- */
   --cream:        #f0ebe0;       /* fond papier */
   --cream-2:      #e7e0d0;       /* zones secondaires */
   --cream-3:      #d9cfb9;       /* filets, ombres papier */
@@ -19,12 +19,12 @@
   --paper-shadow: 0 1px 0 rgba(45, 53, 40, 0.06),
                   0 2px 8px rgba(45, 53, 40, 0.04);
 
-  /* — Type ——————————————————————————————————— */
+  /* - Type --- */
   --font-display: 'Bricolage Grotesque', 'Onest', system-ui, sans-serif;
   --font-body:    'Inter', system-ui, sans-serif;
   --font-mono:    'JetBrains Mono', 'SF Mono', monospace;
 
-  /* — Échelle ——————————————————————————————— */
+  /* - Échelle --- */
   --step-0:   0.875rem;   /* 14px - mono labels */
   --step-1:   1rem;       /* 16px */
   --step-2:   1.125rem;   /* 18px - body */
@@ -35,7 +35,7 @@
   --step-7:   6.5rem;     /* 104px - hero */
   --step-8:   9rem;       /* 144px - mega */
 
-  /* — Espace ———————————————————————————————— */
+  /* - Espace --- */
   --gutter:   clamp(24px, 4vw, 64px);
   --section-pad-y: clamp(48px, 8vh, 96px);
 
@@ -46,7 +46,7 @@
   --t-fast:   220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* — Direction visuelle : variants déclenchés par data-direction ————————— */
+/* - Direction visuelle : variants déclenchés par data-direction --- */
 [data-direction="editorial"] {
   --rule: transparent;
   --grain-opacity: 0.25;
@@ -60,11 +60,11 @@
   --grain-opacity: 0.55;
 }
 
-/* — Densité ——————————————————————————————————— */
+/* - Densité --- */
 [data-density="airy"]    { --section-pad-y: clamp(72px, 12vh, 140px); }
 [data-density="compact"] { --section-pad-y: clamp(32px, 5vh, 56px); }
 
-/* — Dark mode ————————————————————————————————— */
+/* - Dark mode --- */
 [data-theme="dark"] {
   --cream:        #1a1d16;
   --cream-2:      #232720;
@@ -137,26 +137,6 @@ a { color: inherit; }
   padding: 88px var(--gutter) var(--section-pad-y);
   display: flex;
   flex-direction: column;
-}
-
-/* Numéro + label de section (style architectural) */
-.section-meta {
-  position: relative;
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-mute);
-  z-index: 2;
-}
-.section-meta .dot {
-  width: 6px; height: 6px;
-  background: var(--accent);
-  border-radius: 50%;
 }
 
 /* Filets de grille verticaux (architectural) */
@@ -254,7 +234,33 @@ a { color: inherit; }
 }
 
 /* ====================================================================
-   Section 1 — Hero
+   Liane
+   ==================================================================== */
+.vine {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 90;
+  pointer-events: none;
+  overflow: visible;
+}
+.vine-stem {
+  fill: none;
+  stroke: #7b8b6f;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+.vine-leaf { transform: scale(0); transition: transform 900ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+.vine-leaf.open { transform: scale(1); }
+.vine-leaf .blade { fill: #7b8b6f; }
+.vine-leaf .vein { fill: none; stroke: var(--cream); stroke-width: 1; opacity: 0.5; }
+@media print { .vine { display: none; } }
+
+/* ====================================================================
+   Section 1 - Hero
    ==================================================================== */
 .hero {
   display: grid;
@@ -269,23 +275,6 @@ a { color: inherit; }
   flex-direction: column;
   justify-content: space-between;
   padding-top: 24px;
-}
-.hero-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-mute);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 28px;
-}
-.hero-eyebrow .rule {
-  flex: 0 0 80px;
-  height: 1px;
-  background: var(--ink-mute);
-  opacity: 0.55;
 }
 
 .hero-name {
@@ -379,14 +368,12 @@ a { color: inherit; }
 }
 
 /* ====================================================================
-   Section 2 — CV
+   Section 2 - CV
    ==================================================================== */
 .cv {
   background: var(--olive-deep);
   color: var(--cream);
 }
-.cv .section-meta { color: var(--olive-soft); }
-.cv .section-meta .dot { background: var(--accent-soft); }
 .cv .grid-rules > span { border-left-color: rgba(151, 161, 139, 0.18); }
 
 .cv-head {
@@ -429,11 +416,6 @@ a { color: inherit; }
   display: flex;
   align-items: center;
   gap: 12px;
-}
-.cv-col h3::before {
-  content: "";
-  width: 24px; height: 1px;
-  background: var(--olive-soft);
 }
 
 .timeline {
@@ -496,7 +478,7 @@ a { color: inherit; }
 }
 
 /* ====================================================================
-   Section 3 — Entreprise (claire, entre Parcours et Contact)
+   Section 3 - Entreprise (claire, entre Parcours et Contact)
    ==================================================================== */
 .company {
   background: var(--cream);
@@ -782,7 +764,7 @@ a { color: inherit; }
    Footer
    ==================================================================== */
 /* ====================================================================
-   Footer / Contact — composition éditoriale avec interaction copier
+   Footer / Contact - composition éditoriale avec interaction copier
    ==================================================================== */
 .footer {
   background: var(--olive-deep);
@@ -797,8 +779,6 @@ a { color: inherit; }
   overflow: hidden;
 }
 .footer .grid-rules > span { border-left-color: rgba(151, 161, 139, 0.12); }
-.footer .section-meta { color: var(--olive-soft); }
-.footer .section-meta .dot { background: var(--accent-soft); }
 
 /* Monogramme géant en filigrane */
 .footer-mark {
@@ -838,12 +818,6 @@ a { color: inherit; }
   align-items: center;
   gap: 14px;
 }
-.footer-eyebrow .rule {
-  flex: 0 0 80px;
-  height: 1px;
-  background: var(--olive-soft);
-  opacity: 0.55;
-}
 .availability-tags {
   display: flex;
   flex-wrap: wrap;
@@ -879,7 +853,7 @@ a { color: inherit; }
   font-weight: 400;
 }
 
-/* Email card — la pièce maîtresse */
+/* Email card - la pièce maîtresse */
 .email-card {
   appearance: none;
   background: var(--cream);
@@ -1143,12 +1117,10 @@ image-slot {
   .cv-head { gap: 24px; }
   .hero { grid-template-columns: minmax(0, 1fr); }
   .scroll-next { position: static; align-self: flex-start; margin-top: 32px; }
-  .footer-eyebrow .rule { flex-shrink: 1; }
   .hero-name { font-size: clamp(48px, 17vw, 72px); }
   .carousel-controls { gap: 12px; white-space: nowrap; }
   .carousel-dots { flex: 1; min-width: 0; justify-content: center; gap: 4px; }
   .carousel-dots .dot { flex: 0 1 18px; }
   .hero-stats { flex-wrap: wrap; gap: 16px 28px; }
-  .hero-eyebrow .rule { flex-shrink: 1; }
   .header-logo .role { display: none; }
 }

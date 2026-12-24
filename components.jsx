@@ -1,7 +1,7 @@
 /* === Composants partagés ============================================ */
 const { useState, useEffect, useRef, useCallback } = React;
 
-/* ——— Filets de grille architecturale ————————————————————————————— */
+/* --- Filets de grille architecturale --- */
 function GridRules({ cols = 12 }) {
   return (
     <div className="grid-rules" aria-hidden>
@@ -10,17 +10,7 @@ function GridRules({ cols = 12 }) {
 
 }
 
-/* ——— Section meta (numéro + label monospace) ——————————————————————— */
-function SectionMeta({ num, label }) {
-  return (
-    <div className="section-meta">
-      <span className="dot" />
-      <span>{num} — {label}</span>
-    </div>);
-
-}
-
-/* ——— Header ————————————————————————————————————————————————————— */
+/* --- Header --- */
 function Header({ activeId, onNavClick }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -64,7 +54,7 @@ function Header({ activeId, onNavClick }) {
 
 }
 
-/* ——— Scroll-next button ————————————————————————————————————————— */
+/* --- Scroll-next button --- */
 function ScrollNext({ targetId, label = 'Section suivante' }) {
   const handleClick = () => {
     const el = document.getElementById(targetId);
@@ -78,7 +68,7 @@ function ScrollNext({ targetId, label = 'Section suivante' }) {
 
 }
 
-/* ——— Carousel ————————————————————————————————————————————————— */
+/* --- Carousel --- */
 function Carousel({ photos }) {
   const [idx, setIdx] = useState(0);
   const next = () => setIdx((i) => (i + 1) % photos.length);
@@ -94,7 +84,7 @@ function Carousel({ photos }) {
         {photos.map((p, i) =>
         <div key={i} className={`carousel-slide ${i === idx ? 'active' : ''}`}>
             {seen.current.has(i) && <img src={p.src} alt={p.caption} loading="lazy" />}
-            <div className="caption">{String(i + 1).padStart(2, '0')} — {p.caption}</div>
+            <div className="caption">{p.caption}</div>
           </div>
         )}
       </div>
@@ -116,7 +106,7 @@ function Carousel({ photos }) {
 
 }
 
-/* ——— Dessin d'un bâtiment en chantier (en attendant des photos) ———— */
+/* --- Dessin d'un bâtiment en chantier (en attendant des photos) --- */
 function BuildingSketch() {
   const floors = [0, 1, 2, 3, 4];
   const bays = [0, 1, 2, 3, 4];
@@ -158,7 +148,7 @@ function BuildingSketch() {
 
 }
 
-/* ——— Footer / Contact ———————————————————————————————————————————— */
+/* --- Footer / Contact --- */
 const CONTACT_EMAIL = 'jules.le-gars.contact@pm.me';
 
 function Footer() {
@@ -183,12 +173,10 @@ function Footer() {
   return (
     <footer className="footer section" id="contact">
       <GridRules />
-      <SectionMeta num="04" label="Contact — discutons" />
       <div className="footer-mark" aria-hidden="true">JLG</div>
 
       <div className="footer-body">
         <div className="footer-eyebrow">
-          <span className="rule" />
           <span>Ce qui m'anime</span>
         </div>
         <div className="availability-tags">
@@ -220,7 +208,7 @@ function Footer() {
           <div className="email-card-bottom">
             <span className="sub">…ou ouvrir directement votre client mail</span>
             <a
-              href={`mailto:${CONTACT_EMAIL}?subject=Portfolio%20%E2%80%94%20`}
+              href={`mailto:${CONTACT_EMAIL}?subject=Portfolio%20%3A%20`}
               className="mail-btn"
               onClick={(e) => e.stopPropagation()}>
               
@@ -243,12 +231,11 @@ function Footer() {
           <img src="assets/logo.png" alt="" />
           <span>© 2026 Jules Le Gars · Portfolio</span>
         </div>
-        <div>Cycle Ingénieur ESB · Conception Bois</div>
       </div>
     </footer>);
 
 }
 
 Object.assign(window, {
-  GridRules, SectionMeta, Header, ScrollNext, Carousel, BuildingSketch, Footer
+  GridRules, Header, ScrollNext, Carousel, BuildingSketch, Footer
 });

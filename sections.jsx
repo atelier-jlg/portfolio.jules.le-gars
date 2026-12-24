@@ -1,27 +1,20 @@
 /* === Sections ======================================================= */
 
-/* ——— 01 Accueil ———————————————————————————————————————————————— */
+/* --- 01 Accueil --- */
 function Hero() {
   return (
     <section className="section" id="accueil">
       <GridRules />
-      <SectionMeta num="01" label="Accueil — bonjour" />
-
       <div className="hero">
         <div className="hero-text">
           <div>
-            <div className="hero-eyebrow">
-              <span className="rule" />
-              <span>Portfolio · Édition 2026</span>
-            </div>
-
             <h1 className="hero-name">
               <span className="first">Jules</span>
               <span className="last">Le&nbsp;Gars</span>
             </h1>
 
             <p className="hero-bio">
-              Élève ingénieur à l'<strong>École Supérieure du Bois</strong>, en alternance chez <strong>VINCI Construction</strong>. Je crois qu'on peut construire et réhabiliter de manière plus responsable — sans sacrifier le confort ni la qualité d'usage. Un bâtiment, avant d'être une structure, est un espace vécu : c'est cet équilibre entre sobriété carbone, ancrage et habitabilité que je cherche à mettre au cœur de ma pratique.
+              Élève ingénieur à l'<strong>École Supérieure du Bois</strong>, en alternance chez <strong>VINCI Construction</strong>. Je crois qu'on peut construire et réhabiliter de manière plus responsable, sans sacrifier le confort ni la qualité d'usage. Un bâtiment, avant d'être une structure, est un espace vécu : c'est cet équilibre entre sobriété carbone, ancrage et habitabilité que je cherche à mettre au cœur de ma pratique.
             </p>
           </div>
 
@@ -59,13 +52,11 @@ function Hero() {
   );
 }
 
-/* ——— 02 CV ——————————————————————————————————————————————————— */
+/* --- 02 CV --- */
 function CV() {
   return (
     <section className="section cv" id="cv">
       <GridRules />
-      <SectionMeta num="02" label="Parcours académique & expériences" />
-
       <div className="cv-head">
         <h2 className="cv-title">
           Un parcours <em>concret,</em><br />pensé pour bâtir.
@@ -118,13 +109,11 @@ function CV() {
   );
 }
 
-/* ——— 03 Entreprise ———————————————————————————————————————————— */
+/* --- 03 Entreprise --- */
 function Company() {
   return (
     <section className="section company" id="entreprise">
       <GridRules />
-      <SectionMeta num="03" label="Présentation entreprise · VINCI Construction" />
-
       <div className="company-grid">
         <div className="company-text">
           <h2><em>VINCI</em><br />Construction.</h2>
@@ -168,6 +157,6 @@ function Company() {
   );
 }
 
-/* ——— Projet personnel — stashé dans _stash/project-section.jsx ——— */
+/* --- Projet personnel - stashé dans _stash/project-section.jsx --- */
 /* eslint-disable-next-line */
 Object.assign(window, { Hero, CV, Company });

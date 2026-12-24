@@ -6,14 +6,14 @@
    ==================================================================== */
 
 const COMPANY_PHOTOS = [
-  { src: 'assets/carousel-2.webp', caption: "Accès auscultation — sous tablier" },
-  { src: 'assets/carousel-3.webp', caption: "Inspection détaillée — pont sur la Loire" },
-  { src: 'assets/carousel-4.webp', caption: "Sous-face de tablier — ouvrage routier" },
-  { src: 'assets/carousel-5.webp', caption: "Nacelle d'inspection — équipe SIXENSE" },
-  { src: 'assets/carousel-9.webp', caption: "Engin de visite Barin — déploiement matinal" },
-  { src: 'assets/carousel-6.webp', caption: "Auscultation visuelle — relevé de pathologies" },
+  { src: 'assets/carousel-2.webp', caption: "Accès auscultation - sous tablier" },
+  { src: 'assets/carousel-3.webp', caption: "Inspection détaillée - pont sur la Loire" },
+  { src: 'assets/carousel-4.webp', caption: "Sous-face de tablier - ouvrage routier" },
+  { src: 'assets/carousel-5.webp', caption: "Nacelle d'inspection - équipe SIXENSE" },
+  { src: 'assets/carousel-9.webp', caption: "Engin de visite Barin - déploiement matinal" },
+  { src: 'assets/carousel-6.webp', caption: "Auscultation visuelle - relevé de pathologies" },
   { src: 'assets/carousel-7.webp', caption: "Inspection d'un viaduc à poutres" },
-  { src: 'assets/carousel-8.webp', caption: "Pont jumeau — circulation maintenue" },
+  { src: 'assets/carousel-8.webp', caption: "Pont jumeau - circulation maintenue" },
   { src: 'assets/carousel-1.webp', caption: "Convoi d'inspection en place sur tablier" },
 ];
 
@@ -21,7 +21,6 @@ function Company() {
   return (
     <section className="section company" id="entreprise">
       <GridRules />
-      <SectionMeta num="03" label="Présentation entreprise — SIXENSE" />
 
       <div className="company-grid">
         <div className="company-text">

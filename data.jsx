@@ -1,5 +1,5 @@
 /* === Données portfolio Jules Le Gars =================================
-   Contenu réel — CV 2026
+   Contenu réel - CV 2026
    ==================================================================== */
 
 const NAV_SECTIONS = [
@@ -13,14 +13,14 @@ const ETUDES = [
   {
     year: '2026 → à ce jour',
     title: 'Cycle Ingénieur ESB',
-    place: 'École Supérieure du Bois, Nantes — en alternance, parcours Conception Bois',
+    place: 'École Supérieure du Bois, Nantes | En alternance, parcours Conception Bois',
     desc: "Cycle ingénieur orienté conception et dimensionnement de structures bois, construction durable et résistance des matériaux. Une suite naturelle au BUT, vers une expertise plus pointue.",
     tags: ['Conception bois', 'RDM', 'Construction durable'],
   },
   {
     year: '2024 → 2026',
     title: 'BUT Génie Civil & Construction Durable',
-    place: 'IUT de Saint-Nazaire — en alternance',
+    place: 'IUT de Saint-Nazaire | En alternance',
     desc: "Dimensionnement, topographie, mécanique des structures, matériaux, gestion de chantier, diagnostic. Une formation pensée pour le concret, validée en alternance.",
     tags: ['Structures', 'Topographie', 'Matériaux', 'Chantier'],
   },
@@ -34,7 +34,7 @@ const ETUDES = [
   {
     year: '2019 → 2023',
     title: 'Baccalauréat Général',
-    place: 'Lycée Livet — spécialités Maths & Sciences de l\'Ingénieur',
+    place: 'Lycée Livet | Spécialités Maths & Sciences de l\'Ingénieur',
     desc: "Les bases de mon cursus, premières expériences en conception et en ingénierie. Premières rencontres avec la conception.",
     tags: ['Maths', 'SI'],
   },
@@ -59,13 +59,13 @@ const EXPERIENCES = [
     year: '2024 → 2026',
     title: 'Technicien · Projeteur (alternance)',
     place: 'SIXENSE Engineering, Vertou',
-    desc: "Préparation des interventions sur ouvrages existants : supports de relevés AutoCAD, inspections, diagnostics — relevés géométriques, pathologies, prélèvements, carottages, essais de corrosimétrie. Au bureau : report DAO, mise au propre des plans, structuration des livrables.",
+    desc: "Préparation des interventions sur ouvrages existants : supports de relevés AutoCAD, inspections, diagnostics (relevés géométriques, pathologies, prélèvements, carottages, essais de corrosimétrie). Au bureau : report DAO, mise au propre des plans, structuration des livrables.",
     tags: ['Diagnostic', 'DAO', 'Auscultation', 'Carottage'],
   },
   {
     year: '2025',
-    title: 'Réalisation — outil de suivi',
-    place: 'SIXENSE Engineering · projet interne',
+    title: "Réalisation d'un outil de suivi",
+    place: 'SIXENSE Engineering | Projet interne',
     desc: "Développement d'un outil Excel/VBA pour le suivi d'une flotte de capteurs d'analyse matériaux et structures : bilan du parc actif, chiffrage des remises en œuvre à échéance, visualisations.",
     tags: ['Excel', 'VBA', 'Outil interne'],
   },

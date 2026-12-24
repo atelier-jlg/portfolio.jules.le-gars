@@ -52,6 +52,7 @@ function App() {
   return (
     <>
       <Header activeId={activeSection} onNavClick={handleNav} />
+      <Vine />
       <main>
         <Hero />
         <CV />
@@ -103,7 +104,7 @@ function App() {
   );
 }
 
-/* — Helper : éclaircir une couleur hex */
+/* - Helper : éclaircir une couleur hex */
 function shadeColor(hex, percent) {
   const num = parseInt(hex.replace('#', ''), 16);
   const r = Math.min(255, ((num >> 16) & 0xff) + percent);
