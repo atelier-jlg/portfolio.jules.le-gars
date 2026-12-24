@@ -116,6 +116,48 @@ function Carousel({ photos }) {
 
 }
 
+/* ——— Dessin d'un bâtiment en chantier (en attendant des photos) ———— */
+function BuildingSketch() {
+  const floors = [0, 1, 2, 3, 4];
+  const bays = [0, 1, 2, 3, 4];
+  return (
+    <figure className="sketch">
+      <svg viewBox="0 0 800 600" role="img" aria-label="Dessin d'un bâtiment en construction avec une grue à tour">
+        {/* sol et fondations */}
+        <path className="s-strong" d="M40 520H760" />
+        <path className="s-thin" d="M200 520v26h40v-26M380 520v26h40v-26M560 520v26h40v-26" />
+        {/* étages : les deux derniers restent en ossature */}
+        {floors.map((f) => {
+          const y = 520 - (f + 1) * 66;
+          return (
+            <g key={f}>
+              <rect className="s-slab" x="180" y={y} width="440" height="8" />
+              {[0, 1, 2, 3, 4, 5].map((p) =>
+                <path key={p} className="s-line" d={`M${190 + p * 84} ${y + 8}v58`} />)}
+              {f < 3 && bays.map((b) =>
+                <rect key={b} className={(b + f) % 3 === 0 ? 's-fill' : 's-win'}
+                  x={204 + b * 84} y={y + 20} width="56" height="34" />)}
+              {f === 3 && bays.slice(0, 3).map((b) =>
+                <path key={b} className="s-thin" d={`M${190 + b * 84} ${y + 66}l84 -58M${190 + b * 84} ${y + 8}l84 58`} />)}
+            </g>);
+        })}
+        {/* grue à tour */}
+        <path className="s-line" d="M676 520V96M700 520V96" />
+        <path className="s-thin" d={Array.from({ length: 17 }, (_, n) =>
+          `M676 ${520 - n * 24}L700 ${496 - n * 24}M700 ${520 - n * 24}L676 ${496 - n * 24}`).join('')} />
+        <path className="s-line" d="M230 96H770M230 82H700M688 40L676 96M688 40L700 96" />
+        <path className="s-thin" d={Array.from({ length: 23 }, (_, n) =>
+          `M${230 + n * 20} 96l10 -14l10 14`).join('')} />
+        <path className="s-thin" d="M688 40L330 82M688 40L766 96" />
+        <rect className="s-slab" x="736" y="96" width="30" height="30" />
+        {/* poutre levée */}
+        <path className="s-accent" d="M400 96V140M400 140L350 162M400 140L450 162" />
+        <rect className="s-beam" x="336" y="162" width="128" height="10" />
+      </svg>
+    </figure>);
+
+}
+
 /* ——— Footer / Contact ———————————————————————————————————————————— */
 const CONTACT_EMAIL = 'jules.le-gars.contact@pm.me';
 
@@ -147,12 +189,12 @@ function Footer() {
       <div className="footer-body">
         <div className="footer-eyebrow">
           <span className="rule" />
-          <span>Disponible pour</span>
+          <span>Ce qui m'anime</span>
         </div>
         <div className="availability-tags">
-          <span>Alternance</span>
           <span>Bureau d'études structure</span>
           <span>Conception bois</span>
+          <span>Construction durable</span>
         </div>
 
         <h2 className="footer-cta">
@@ -191,7 +233,7 @@ function Footer() {
         <div className="contact-chips">
           <div className="chip">
             <span className="k">Basé à</span>
-            <span className="v">Saint-Nazaire · Vertou</span>
+            <span className="v">Nantes · Saint-Herblain</span>
           </div>
         </div>
       </div>
@@ -201,12 +243,12 @@ function Footer() {
           <img src="assets/logo.png" alt="" />
           <span>© 2026 Jules Le Gars · Portfolio</span>
         </div>
-        <div>BUT GCCD → Cycle Ingénieur ESB · Conception Bois</div>
+        <div>Cycle Ingénieur ESB · Conception Bois</div>
       </div>
     </footer>);
 
 }
 
 Object.assign(window, {
-  GridRules, SectionMeta, Header, ScrollNext, Carousel, Footer
+  GridRules, SectionMeta, Header, ScrollNext, Carousel, BuildingSketch, Footer
 });

@@ -552,6 +552,25 @@ a { color: inherit; }
   letter-spacing: -0.01em;
 }
 
+/* Dessin affiché tant qu'il n'y a pas de photos */
+.sketch {
+  margin: 0;
+  background: var(--cream-2);
+  border: 1px solid var(--cream-3);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.sketch svg { display: block; width: 100%; height: auto; }
+.sketch path { fill: none; stroke: var(--olive); }
+.sketch .s-strong { stroke-width: 3; }
+.sketch .s-line { stroke-width: 2; }
+.sketch .s-thin { stroke-width: 1; opacity: 0.55; }
+.sketch .s-slab { fill: var(--olive); }
+.sketch .s-fill { fill: var(--olive-soft); }
+.sketch .s-win { fill: var(--cream); stroke: var(--olive); }
+.sketch .s-beam { fill: var(--accent); }
+.sketch .s-accent { stroke: var(--accent); stroke-width: 1.5; }
+
 /* Carousel */
 .carousel {
   position: relative;

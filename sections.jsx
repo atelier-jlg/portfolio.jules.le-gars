@@ -21,7 +21,7 @@ function Hero() {
             </h1>
 
             <p className="hero-bio">
-              Étudiant en <strong>BUT Génie Civil &amp; Construction Durable</strong>, en alternance chez <strong>SIXENSE Engineering</strong>. Je crois qu'on peut construire et réhabiliter de manière plus responsable — sans sacrifier le confort ni la qualité d'usage. Un bâtiment, avant d'être une structure, est un espace vécu : c'est cet équilibre entre sobriété carbone, ancrage et habitabilité que je cherche à mettre au cœur de ma pratique.
+              Élève ingénieur à l'<strong>École Supérieure du Bois</strong>, en alternance chez <strong>VINCI Construction</strong>. Je crois qu'on peut construire et réhabiliter de manière plus responsable — sans sacrifier le confort ni la qualité d'usage. Un bâtiment, avant d'être une structure, est un espace vécu : c'est cet équilibre entre sobriété carbone, ancrage et habitabilité que je cherche à mettre au cœur de ma pratique.
             </p>
           </div>
 
@@ -29,7 +29,7 @@ function Hero() {
             <div className="hero-stats">
               <div>
                 Année
-                <span className="v">2 / 3</span>
+                <span className="v">1 / 3</span>
               </div>
               <div>
                 Statut
@@ -37,7 +37,7 @@ function Hero() {
               </div>
               <div>
                 Boîte
-                <span className="v">SIXENSE</span>
+                <span className="v">VINCI Construction</span>
               </div>
             </div>
           </div>
@@ -123,45 +123,44 @@ function Company() {
   return (
     <section className="section company" id="entreprise">
       <GridRules />
-      <SectionMeta num="03" label="Présentation entreprise — SIXENSE" />
+      <SectionMeta num="03" label="Présentation entreprise · VINCI Construction" />
 
       <div className="company-grid">
         <div className="company-text">
-          <h2><em>SIXENSE</em><br />Engineering.</h2>
+          <h2><em>VINCI</em><br />Construction.</h2>
           <p className="lead">
-            Filiale du groupe VINCI, SIXENSE est spécialiste de la maîtrise des risques
-            sur les infrastructures et les ouvrages d'art. L'entreprise intervient sur tout
-            le cycle de vie d'un ouvrage : étude, instrumentation, surveillance et
-            réhabilitation.
+            Je suis en alternance à la délégation Bâtiment Nord-Ouest de VINCI Construction
+            (VCSP Bâtiment France), basée à Saint-Herblain. Elle réunit les activités de
+            bâtiment du groupe dans l'Ouest : construction neuve, rénovation et aménagement.
           </p>
           <p className="body">
-            J'y travaille en alternance depuis la rentrée 2024. Je participe à des missions
-            d'auscultation, de suivi de chantier et d'études techniques sur des ouvrages
-            existants : ponts, infrastructures particulières, aqueducs. C'est un environnement
-            exigeant, formateur, à la croisée entre terrain et bureau.
+            Dans la région, VINCI Construction participe notamment au chantier du nouveau CHU
+            de Nantes. L'entreprise vise aussi 90 % de béton bas carbone sur ses chantiers
+            d'ici 2030, un enjeu qui rejoint ce que je cherche dans ce métier : construire
+            de manière plus sobre.
           </p>
 
           <div className="company-meta">
             <div className="item">
-              <div className="k">Mon rôle</div>
-              <div className="v">Apprenti Technicien - Projeteur</div>
+              <div className="k">Mon statut</div>
+              <div className="v">Élève ingénieur en alternance</div>
             </div>
             <div className="item">
-              <div className="k">Depuis</div>
-              <div className="v">Septembre 2024</div>
+              <div className="k">Période</div>
+              <div className="v">2026 → à ce jour</div>
             </div>
             <div className="item">
               <div className="k">Site</div>
-              <div className="v">Agence Ouest - Vertou</div>
+              <div className="v">Saint-Herblain</div>
             </div>
             <div className="item">
               <div className="k">Domaine</div>
-              <div className="v">Ouvrages d'art · Infrastructures</div>
+              <div className="v">Bâtiment</div>
             </div>
           </div>
         </div>
 
-        <Carousel photos={COMPANY_PHOTOS} />
+        {COMPANY_PHOTOS.length > 0 ? <Carousel photos={COMPANY_PHOTOS} /> : <BuildingSketch />}
       </div>
 
       <ScrollNext targetId="contact" label="Me contacter" />

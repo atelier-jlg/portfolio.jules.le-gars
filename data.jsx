@@ -11,9 +11,9 @@ const NAV_SECTIONS = [
 
 const ETUDES = [
   {
-    year: 'rentrée 2026',
+    year: '2026 → à ce jour',
     title: 'Cycle Ingénieur ESB',
-    place: 'École Supérieure du Bois, Nantes — parcours Conception Bois',
+    place: 'École Supérieure du Bois, Nantes — en alternance, parcours Conception Bois',
     desc: "Cycle ingénieur orienté conception et dimensionnement de structures bois, construction durable et résistance des matériaux. Une suite naturelle au BUT, vers une expertise plus pointue.",
     tags: ['Conception bois', 'RDM', 'Construction durable'],
   },
@@ -49,7 +49,14 @@ const ETUDES = [
 
 const EXPERIENCES = [
   {
-    year: '2024 → présent',
+    year: '2026 → à ce jour',
+    title: 'Élève ingénieur en alternance',
+    place: 'VINCI Construction, Bâtiment Nord-Ouest, Saint-Herblain',
+    desc: "Alternance menée en parallèle du cycle ingénieur ESB, au sein de la délégation Bâtiment Nord-Ouest de VINCI Construction.",
+    tags: ['Bâtiment', 'Construction'],
+  },
+  {
+    year: '2024 → 2026',
     title: 'Technicien · Projeteur (alternance)',
     place: 'SIXENSE Engineering, Vertou',
     desc: "Préparation des interventions sur ouvrages existants : supports de relevés AutoCAD, inspections, diagnostics — relevés géométriques, pathologies, prélèvements, carottages, essais de corrosimétrie. Au bureau : report DAO, mise au propre des plans, structuration des livrables.",
@@ -64,17 +71,9 @@ const EXPERIENCES = [
   },
 ];
 
-const COMPANY_PHOTOS = [
-  { src: 'assets/carousel-2.webp', caption: "Accès auscultation — sous tablier" },
-  { src: 'assets/carousel-3.webp', caption: "Inspection détaillée — pont sur la Loire" },
-  { src: 'assets/carousel-4.webp', caption: "Sous-face de tablier — ouvrage routier" },
-  { src: 'assets/carousel-5.webp', caption: "Nacelle d'inspection — équipe SIXENSE" },
-  { src: 'assets/carousel-9.webp', caption: "Engin de visite Barin — déploiement matinal" },
-  { src: 'assets/carousel-6.webp', caption: "Auscultation visuelle — relevé de pathologies" },
-  { src: 'assets/carousel-7.webp', caption: "Inspection d'un viaduc à poutres" },
-  { src: 'assets/carousel-8.webp', caption: "Pont jumeau — circulation maintenue" },
-  { src: 'assets/carousel-1.webp', caption: "Convoi d'inspection en place sur tablier" },
-];
+/* Photos de l'entreprise : { src: 'assets/…webp', caption: '…' }
+   Tant que la liste est vide, un dessin s'affiche à la place du carrousel. */
+const COMPANY_PHOTOS = [];
 
 Object.assign(window, {
   NAV_SECTIONS, ETUDES, EXPERIENCES, COMPANY_PHOTOS,
