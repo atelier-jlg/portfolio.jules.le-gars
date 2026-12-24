@@ -29,7 +29,7 @@ function Hero() {
                 <span className="v">Alternant</span>
               </div>
               <div>
-                Boîte
+                Entreprise
                 <span className="v">VINCI Construction</span>
               </div>
             </div>
