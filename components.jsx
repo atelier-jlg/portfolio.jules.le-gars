@@ -235,6 +235,10 @@ function Footer() {
           <img src="assets/logo.png" alt="" />
           <span>© 2026 Jules Le Gars · Portfolio</span>
         </div>
+        <a className="footer-link" href="https://www.linkedin.com/in/legarsjules/"
+           target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (nouvel onglet)">
+          LinkedIn <span aria-hidden="true">↗</span>
+        </a>
       </div>
     </footer>);
 

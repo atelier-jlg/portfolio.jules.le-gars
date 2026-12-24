@@ -105,9 +105,9 @@ function buildVines() {
   const top = header.getBoundingClientRect().bottom - 1;
   const gutter = parseFloat(getComputedStyle(header).paddingRight); // marge libre de la page
   const small = w < 700;
-  const inset = gutter * (small ? 0.36 : 0.45);  // ligne moyenne des lianes, depuis le bord
-  const amp = gutter * (small ? 0.28 : 0.32);    // ampleur maximale des ondulations
-  const size = small ? 8 : Math.min(20, 11 + gutter * 0.08); // taille des feuilles
+  const inset = gutter * (small ? 0.3 : 0.35);  // ligne moyenne des lianes, depuis le bord
+  const amp = gutter * (small ? 0.2 : 0.21);    // ampleur maximale des ondulations
+  const size = small ? 7 : Math.min(18, 10 + gutter * 0.07); // taille des feuilles
   const k = small ? 0.6 : 1;
 
   /* Le pied se place au bout de « Contact », ou du bouton Menu sur petit écran */
@@ -153,6 +153,86 @@ function buildVines() {
   });
 
   return { vines, base, wood: roots };
+}
+
+/* === TEMPORAIRE : panneau de vérification, à retirer avant la mise en ligne ===
+   Les valeurs retenues iront dans styles.css (section Brise). */
+const BREEZE = [
+  { key: 'sway',      label: 'Balancement des brins, force', max: 800, def: 100 },
+  { key: 'swaySpeed', label: 'Balancement des brins, vitesse', min: 20, max: 500, def: 100 },
+  { key: 'leaf',      label: 'Frémissement des feuilles, force', max: 800, def: 100 },
+  { key: 'leafSpeed', label: 'Frémissement des feuilles, vitesse', min: 20, max: 500, def: 100 },
+  { key: 'gust',      label: "Rafales d'ensemble, force", max: 400, def: 0 },
+  { key: 'gustSpeed', label: "Rafales d'ensemble, vitesse", min: 20, max: 500, def: 100 },
+];
+const BREEZE_KEY = 'jlg-brise';
+const BREEZE_DEFAULTS = Object.fromEntries(BREEZE.map((b) => [b.key, b.def]));
+
+function VineDebug({ svgRef, plant, jump }) {
+  const [v, setV] = React.useState(() => {
+    try { return { ...BREEZE_DEFAULTS, ...JSON.parse(sessionStorage.getItem(BREEZE_KEY)) }; }
+    catch (_) { return BREEZE_DEFAULTS; }
+  });
+  const [copied, setCopied] = React.useState(false);
+  const summary = BREEZE.map((b) => `${b.label} : ${v[b.key]} %`).join('\n');
+
+  React.useEffect(() => {
+    const svg = svgRef.current;
+    ['sway', 'leaf', 'gust'].forEach((k) => svg.style.setProperty(`--${k}`, v[k] / 100));
+    /* La vitesse passe par playbackRate : aucun à-coup pendant le réglage.
+       Répété, car de nouvelles feuilles s'ouvrent pendant la pousse. */
+    const rates = { 'vine-sway': v.swaySpeed, 'vine-flutter': v.leafSpeed, 'vine-gust': v.gustSpeed };
+    const apply = () => svg.getAnimations({ subtree: true }).forEach((a) => {
+      const rate = rates[a.animationName] / 100;
+      if (rate && a.playbackRate !== rate) a.playbackRate = rate;
+    });
+    apply();
+    const timer = setInterval(apply, 500);
+    try { sessionStorage.setItem(BREEZE_KEY, JSON.stringify(v)); } catch (_) {}
+    return () => clearInterval(timer);
+  }, [v, plant]);
+
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(summary); }
+    catch (_) { // presse-papiers bloqué, par exemple dans un aperçu intégré
+      const ta = document.createElement('textarea');
+      ta.value = summary;
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (!ok) return;
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <div className="vine-debug">
+      <div className="vine-debug-row">
+        <button type="button" onClick={() => jump(0, false)}>Remettre la liane au début</button>
+        <button type="button" onClick={() => jump(VINE_HALF, true)}>Liane à la moitié</button>
+        <button type="button" onClick={() => jump(VINE_DURATION, false)}>Mettre la liane au complet</button>
+      </div>
+      <details>
+        <summary>Régler le mouvement</summary>
+        <div className="vine-debug-sliders">
+          {BREEZE.map((b) => (
+            <label key={b.key}>
+              <span>{b.label}</span>
+              <output>{v[b.key]} %</output>
+              <input type="range" min={b.min || 0} max={b.max} step="10" value={v[b.key]}
+                     onChange={(e) => { const n = Number(e.target.value); setV((o) => ({ ...o, [b.key]: n })); }} />
+            </label>
+          ))}
+        </div>
+        <div className="vine-debug-row">
+          <button type="button" onClick={() => setV(BREEZE_DEFAULTS)}>Réglages actuels du site</button>
+          <button type="button" onClick={copy}>{copied ? 'Copié' : 'Copier mes réglages'}</button>
+        </div>
+      </details>
+    </div>
+  );
 }
 
 function Vine() {
@@ -233,6 +313,7 @@ function Vine() {
   return (
     <>
     <svg className="vine" ref={svgRef} aria-hidden="true">
+      <g className="vine-gust" style={plant && { transformOrigin: `${plant.base.x}px ${plant.base.y}px` }}>
       {plant && plant.vines.map((v, i) => (
         <g key={i} className={`vine-strand vine-tone-${v.tone}`}
           style={{
@@ -255,17 +336,13 @@ function Vine() {
           ))}
         </g>
       ))}
+      </g>
     </svg>
     {/* Racines : fixes, posées par-dessus le bord de la barre */}
     <svg className="vine vine-base" aria-hidden="true">
       {plant && plant.wood.map((d, i) => <path key={i} className="wood" d={d} />)}
     </svg>
-    {/* TEMPORAIRE : boutons de vérification, à retirer avant la mise en ligne */}
-    <div className="vine-debug">
-      <button type="button" onClick={() => jumpRef.current(0, false)}>Remettre la liane au début</button>
-      <button type="button" onClick={() => jumpRef.current(VINE_HALF, true)}>Liane à la moitié</button>
-      <button type="button" onClick={() => jumpRef.current(VINE_DURATION, false)}>Mettre la liane au complet</button>
-    </div>
+    <VineDebug svgRef={svgRef} plant={plant} jump={(t, paused) => jumpRef.current(t, paused)} />
     </>
   );
 }

@@ -286,43 +286,55 @@ a { color: inherit; }
 .vine-base .wood { fill: #8f7a5f; }
 .vine-bark { fill: none; stroke: #8f7a5f; stroke-linecap: round; opacity: 0; }
 .vine-bark.open { opacity: 1; }
-/* Brise : balancement très léger des brins et frémissement des feuilles */
+/* Brise : balancement des brins, frémissement des feuilles, rafales d'ensemble.
+   --sway, --leaf et --gust multiplient la force de chaque mouvement. */
+.vine { --sway: 1; --leaf: 1; --gust: 0; }
 @media (prefers-reduced-motion: no-preference) {
+  .vine-gust { animation: vine-gust 14s ease-in-out infinite; }
   .vine-strand { animation: vine-sway 9s ease-in-out infinite alternate; }
   .vine-leaf.open { animation: vine-flutter 5s ease-in-out infinite alternate; }
 }
+@keyframes vine-gust {
+  0%, 100% { transform: rotate(0deg); }
+  18% { transform: rotate(calc(var(--gust) * 0.9deg)); }
+  30% { transform: rotate(calc(var(--gust) * 0.3deg)); }
+  42% { transform: rotate(calc(var(--gust) * 0.7deg)); }
+  70% { transform: rotate(calc(var(--gust) * -0.2deg)); }
+}
 @keyframes vine-sway {
-  0%   { transform: rotate(-0.25deg); }
-  40%  { transform: rotate(0.15deg); }
+  0%   { transform: rotate(calc(var(--sway) * -0.25deg)); }
+  40%  { transform: rotate(calc(var(--sway) * 0.15deg)); }
   65%  { transform: rotate(0deg); }
-  100% { transform: rotate(0.4deg); }
+  100% { transform: rotate(calc(var(--sway) * 0.4deg)); }
 }
 @keyframes vine-flutter {
-  from { rotate: -5deg; }
-  to   { rotate: 6deg; }
+  from { rotate: calc(var(--leaf) * -5deg); }
+  to   { rotate: calc(var(--leaf) * 6deg); }
 }
 .vine-tone-0 { --vine: #7b8b6f; }
 .vine-tone-1 { --vine: #66775b; }
 .vine-tone-2 { --vine: #93a083; }
 .vine-leaf .vein { fill: none; stroke: var(--cream); stroke-width: 1; opacity: 0.5; }
-/* TEMPORAIRE : boutons de vérification de la liane */
+/* TEMPORAIRE : panneau de vérification de la liane */
 .vine-debug {
   position: fixed;
   left: 50%; bottom: 12px;
   transform: translateX(-50%);
-  width: max-content;
   z-index: 102;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  width: max-content;
   max-width: calc(100vw - 24px);
-  padding: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 8px 10px;
+  font: 500 13px/1.35 var(--font-body);
+  color: var(--ink);
   background: var(--cream-2);
   border: 1px dashed var(--ink-mute);
   border-radius: var(--radius);
 }
+.vine-debug-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .vine-debug button {
-  font: 500 13px var(--font-body);
+  font: inherit;
   color: var(--ink);
   background: var(--cream);
   border: 1px solid var(--ink-mute);
@@ -331,6 +343,18 @@ a { color: inherit; }
   cursor: pointer;
 }
 .vine-debug button:hover { background: var(--cream-3); }
+.vine-debug summary { padding: 10px 4px 4px; cursor: pointer; }
+.vine-debug-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px 20px;
+  max-width: 540px;
+  padding: 8px 4px 12px;
+}
+.vine-debug label { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+.vine-debug output { font-variant-numeric: tabular-nums; }
+.vine-debug input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
+@media (max-width: 640px) { .footer:has(.footer-bottom) { padding-bottom: 170px; } } /* TEMPORAIRE : place du panneau */
 @media print { .vine { display: none; } }
 
 /* ====================================================================
@@ -1109,6 +1133,13 @@ a { color: inherit; }
   flex-wrap: wrap;
 }
 .footer-bottom .left { display: flex; align-items: center; gap: 16px; }
+.footer-link {
+  padding: 14px 0;
+  color: var(--on-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footer-link:hover { color: var(--on-deep-accent); }
 .footer-bottom img { width: 28px; height: 28px; filter: brightness(1.1); }
 
 /* ====================================================================
@@ -1187,6 +1218,7 @@ image-slot {
   .theme-toggle { min-height: 44px; margin: 0 0 8px; }
 }
 @media (max-width: 640px) {
+  .email-card-value { font-size: clamp(13px, 4.6vw, 32px); } /* l'adresse tient sur une ligne */
   .footer-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
   .contact-chips { grid-template-columns: 1fr; gap: 12px; }
   .cv-head { gap: 24px; }
