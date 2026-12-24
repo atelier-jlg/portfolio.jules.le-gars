@@ -3,7 +3,7 @@
    rejoignent le bord droit en s'entremêlant, puis descendent à mesure que
    le temps passe. La pousse repart de zéro à chaque chargement.
    ==================================================================== */
-const VINE_DURATION = 180;     // secondes pour une pousse complète
+const VINE_DURATION = 100;     // secondes pour une pousse complète
 const VINE_HALF = VINE_DURATION * (1 - Math.pow(0.5, 1 / 1.6)); // instant où le brin principal est à mi-longueur
 const VINE_LEAF_GAP = 1.05;    // écart entre feuilles, en longueurs de feuille (plus petit = plus dense)
 
@@ -158,7 +158,7 @@ const VINE_FLOWERS = [
   { strand: 4, y: 0.22 }, { strand: 0, y: 0.92 }, { strand: 3, y: 0.52 }, { strand: 2, y: 0.66 },
 ];
 const FLOWER_COUNT = 3;
-const FLOWER_SPREAD = 14;       // secondes entre la première et la dernière grappe
+const FLOWER_SPREAD = 8;        // secondes entre la première et la dernière grappe
 const VINE_END = VINE_DURATION + FLOWER_SPREAD;
 
 /* Une grappe de glycine : axe pendant de 100 unités, fleurs ouvertes en haut, boutons au bout */
@@ -273,7 +273,7 @@ const growTime = (percent) => { // durée totale de la pousse
   const s = Math.round((VINE_DURATION * 100) / percent);
   return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${String(s % 60).padStart(2, '0')}` : ''}`;
 };
-const BREEZE_KEY = 'jlg-brise-4';
+const BREEZE_KEY = 'jlg-brise-5';
 const BREEZE_DEFAULTS = Object.fromEntries(BREEZE.map((b) => [b.key, b.def]));
 
 function VineDebug({ svgRef, plant, jump, speedRef }) {

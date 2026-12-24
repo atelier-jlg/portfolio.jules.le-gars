@@ -284,7 +284,7 @@ a { color: inherit; }
 }
 /* Une feuille pousse en deux temps : sa tige s'étire, puis les folioles s'ouvrent
    par paires, de la base vers le bout. --pace suit la vitesse de pousse. */
-.vine { --pace: 1; --rush: 1; --t: calc(var(--pace) * var(--rush) * 1s); }
+.vine { --pace: 1; --rush: 1; --t: calc(var(--pace) * var(--rush) * 0.56s); }
 .vine-leaf { transition: color 1500ms linear; }
 .vine-leaf .leaf-stem, .flower-axis {
   stroke-dasharray: 1 2;
@@ -330,7 +330,7 @@ a { color: inherit; }
 .vine { --sway: 1; --leaf: 1; --gust: 1; --air: 1; }
 @media (max-width: 1100px) { .vine { --air: 0.3; } } /* marges étroites : la liane reste hors du contenu */
 @media (prefers-reduced-motion: no-preference) {
-  .vine-gust { animation: vine-gust 28s ease-in-out infinite; }
+  .vine-gust { animation: vine-gust 18.7s ease-in-out infinite; }
   .vine-strand { animation: vine-sway 6s ease-in-out infinite alternate; }
   .vine-flower.open { animation: vine-flutter 6s ease-in-out infinite alternate; }
   .vine-leaf.open { animation: vine-flutter 4.2s ease-in-out infinite alternate; }
@@ -341,10 +341,10 @@ a { color: inherit; }
 }
 @keyframes vine-gust {
   0%, 100% { transform: rotate(0deg); }
-  18% { transform: rotate(calc(var(--air) * var(--gust) * 1deg)); }
-  30% { transform: rotate(calc(var(--air) * var(--gust) * 0.33deg)); }
-  42% { transform: rotate(calc(var(--air) * var(--gust) * 0.77deg)); }
-  70% { transform: rotate(calc(var(--air) * var(--gust) * -0.22deg)); }
+  18% { transform: rotate(calc(var(--air) * var(--gust) * 0.9deg)); }
+  30% { transform: rotate(calc(var(--air) * var(--gust) * 0.3deg)); }
+  42% { transform: rotate(calc(var(--air) * var(--gust) * 0.69deg)); }
+  70% { transform: rotate(calc(var(--air) * var(--gust) * -0.2deg)); }
 }
 @keyframes vine-sway {
   0%   { transform: rotate(calc(var(--air) * var(--sway) * -0.33deg)); }
