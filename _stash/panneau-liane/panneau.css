@@ -1,0 +1,41 @@
+/* Panneau de réglage de la liane (archivé) */
+.vine-debug {
+  position: fixed;
+  left: 50%; bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 102;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 8px 10px;
+  font: 500 13px/1.35 var(--font-body);
+  color: var(--ink);
+  background: var(--cream-2);
+  border: 1px dashed var(--ink-mute);
+  border-radius: var(--radius);
+}
+.vine-debug-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.vine-debug button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px solid var(--ink-mute);
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.vine-debug button:hover { background: var(--cream-3); }
+.vine-debug summary { padding: 10px 4px 4px; cursor: pointer; }
+.vine-debug-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px 20px;
+  max-width: 540px;
+  padding: 8px 4px 12px;
+}
+.vine-debug label { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+.vine-debug label:first-child { grid-column: 1 / -1; } /* pousse, sur toute la largeur */
+.vine-debug output { font-variant-numeric: tabular-nums; }
+.vine-debug input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
+@media (max-width: 640px) { .footer:has(.footer-bottom) { padding-bottom: 170px; } } /* place du panneau */
