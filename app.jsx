@@ -44,6 +44,50 @@ function App() {
     return () => obs.disconnect();
   }, []);
 
+  /* Molette, sur ordinateur : au bord d'une section, un cran suffit pour passer à la suivante,
+     calée pile sur l'écran. À l'intérieur d'une section plus haute que l'écran, défilement normal. */
+  useEffectApp(() => {
+    const desktop = window.matchMedia('(min-width: 1101px)');
+    let target = null, lastWheel = 0, startedAt = 0, arrivedAt = 0;
+    const onWheel = (e) => {
+      if (!desktop.matches || e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const now = performance.now(), gap = now - lastWheel;
+      lastWheel = now;
+      if (target !== null) {
+        const arrived = Math.abs(window.scrollY - target) < 2;
+        if (arrived && !arrivedAt) arrivedAt = now;
+        /* trajet en cours, ou élan du pavé tactile qui continue : on absorbe */
+        if ((!arrived && now - startedAt < 1500) || (arrived && gap < 160 && now - arrivedAt < 900)) {
+          e.preventDefault();
+          return;
+        }
+        target = null;
+      }
+      const vh = window.innerHeight;
+      const boxes = [...document.querySelectorAll('.section, .footer')].map((el) => el.getBoundingClientRect());
+      const down = e.deltaY > 0;
+      const i = boxes.findIndex((r) => r.top <= vh / 2 && r.bottom > vh / 2);
+      const next = boxes[i + (down ? 1 : -1)];
+      if (i < 0 || !next) return;
+      const step = Math.min(Math.abs(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY), vh / 2);
+      const left = down ? boxes[i].bottom - vh : -boxes[i].top; // ce qu'il reste à lire dans la section
+      if (left > vh * 0.12) { // un reste minime ne mérite pas un arrêt
+        if (left >= step) return;      // défilement normal
+        e.preventDefault();            // dernier cran : on s'arrête pile au bord
+        target = window.scrollY + (down ? left : -left);
+      } else {
+        e.preventDefault();
+        target = window.scrollY + (down ? next.top : next.bottom - vh);
+      }
+      target = Math.round(target);
+      startedAt = now;
+      arrivedAt = 0;
+      window.scrollTo({ top: target, behavior: 'smooth' });
+    };
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => window.removeEventListener('wheel', onWheel);
+  }, []);
+
   const handleNav = (id) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });

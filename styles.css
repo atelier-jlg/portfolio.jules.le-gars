@@ -94,7 +94,7 @@ html, body { margin: 0; padding: 0; }
 html {
   scroll-snap-type: y mandatory;
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  scroll-padding-top: 0; /* chaque section remplit l'écran, son padding laisse la place de la barre */
 }
 
 body {
@@ -873,7 +873,7 @@ a { color: inherit; }
   background: var(--olive-deep);
   color: var(--on-deep);
   scroll-snap-align: end;
-  padding: clamp(64px, 10vh, 120px) var(--gutter) 32px;
+  padding: clamp(88px, 10vh, 120px) var(--gutter) 32px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -1234,4 +1234,22 @@ image-slot {
   .carousel-dots { flex: 1; min-width: 0; justify-content: center; gap: 4px; }
   .carousel-dots .dot { flex: 0 1 18px; }
   .hero-stats { flex-wrap: wrap; gap: 16px 28px; }
+}
+
+/* Place du bouton de descente en bas de l'accueil */
+@media (min-width: 641px) { #accueil { padding-bottom: 116px; } }
+
+/* Écrans d'ordinateur peu hauts : accueil et entreprise tiennent en entier, bouton compris */
+@media (min-width: 1101px) and (max-height: 860px) {
+  .hero-name { font-size: min(11vw, 16vh); }
+  .hero-text, .hero-photo { padding-top: 1.4vh; }
+  .hero-bio { font-size: clamp(15px, 2.2vh, 18px); line-height: 1.5; margin-top: 2vh; }
+  .hero-bottom { margin-top: 1.6vh; }
+  .hero-photo-frame { min-height: 0; }
+  .company-text h2 { font-size: min(6vw, 8.5vh); margin-bottom: 2vh; }
+  .company-text .lead { font-size: clamp(15px, 2.2vh, 18px); line-height: 1.5; margin-bottom: 1.8vh; }
+  .company-text .body { font-size: 14px; line-height: 1.5; }
+  .company-meta { gap: 1.4vh 20px; margin-top: 2.4vh; padding-top: 2vh; }
+  .company-meta .item .v { font-size: 19px; }
+  .sketch svg { max-height: 62vh; }
 }
