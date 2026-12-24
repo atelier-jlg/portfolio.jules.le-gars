@@ -11,6 +11,44 @@ function GridRules({ cols = 12 }) {
 }
 
 /* --- Header --- */
+/* Petite tige sous le nom : elle pousse avec la lecture de la page et fleurit à la fin */
+const TWIG_LEAVES = [ // position sur la tige, x, y, angle
+  [0.10, 13, 7.6, -48], [0.24, 30, 7.2, 42], [0.42, 52, 8.4, -44], [0.58, 71, 7.6, 40], [0.75, 91, 6, -46],
+];
+function NameTwig() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const svg = ref.current;
+    const update = () => {
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      const read = room > 0 ? Math.min(1, window.scrollY / room) : 0;
+      const grown = 0.34 + 0.66 * read; // jamais nue, même en haut de page
+      svg.style.setProperty('--grown', grown.toFixed(3));
+      svg.querySelectorAll('[data-at]').forEach((el) => el.classList.toggle('open', grown >= Number(el.dataset.at)));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, []);
+  return (
+    <svg ref={ref} className="name-twig" viewBox="0 0 124 16" aria-hidden="true">
+      <path className="twig" pathLength="1" d="M1 9C18 5 32 7 46 8.5S78 8 92 6S108 6 114 7" />
+      {TWIG_LEAVES.map(([at, x, y, a]) => (
+        <g key={at} transform={`translate(${x} ${y}) rotate(${a})`}>
+          <path className="twig-part twig-leaf" data-at={at} d="M0 0C2 -3.4 6.5 -3.4 10 0C6.5 3.4 2 3.4 0 0Z" />
+        </g>
+      ))}
+      <g transform="translate(115 7)">
+        <g className="twig-part twig-flower" data-at="0.985">
+          <circle cx="-2" cy="0" r="2.8" /><circle cx="2.4" cy="0.4" r="2.6" />
+          <circle cx="0.4" cy="3.6" r="2.3" /><circle cx="0.8" cy="6.8" r="1.5" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 function Header({ activeId, onNavClick, dark, onToggleDark }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -29,6 +67,7 @@ function Header({ activeId, onNavClick, dark, onToggleDark }) {
         <img src="assets/logo.png" alt="" />
         <div>
           <div className="name">Jules Le Gars</div>
+          <NameTwig />
         </div>
       </a>
       <button
