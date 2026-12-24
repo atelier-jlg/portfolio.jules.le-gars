@@ -288,24 +288,25 @@ a { color: inherit; }
 .vine-bark.open { opacity: 1; }
 /* Brise : balancement des brins, frémissement des feuilles, rafales d'ensemble.
    --sway, --leaf et --gust multiplient la force de chaque mouvement. */
-.vine { --sway: 1; --leaf: 1; --gust: 0; }
+.vine { --sway: 1; --leaf: 1; --gust: 1; --air: 1; }
+@media (max-width: 1100px) { .vine { --air: 0.3; } } /* marges étroites : la liane reste hors du contenu */
 @media (prefers-reduced-motion: no-preference) {
-  .vine-gust { animation: vine-gust 14s ease-in-out infinite; }
-  .vine-strand { animation: vine-sway 9s ease-in-out infinite alternate; }
-  .vine-leaf.open { animation: vine-flutter 5s ease-in-out infinite alternate; }
+  .vine-gust { animation: vine-gust 28s ease-in-out infinite; }
+  .vine-strand { animation: vine-sway 6s ease-in-out infinite alternate; }
+  .vine-leaf.open { animation: vine-flutter 4.2s ease-in-out infinite alternate; }
 }
 @keyframes vine-gust {
   0%, 100% { transform: rotate(0deg); }
-  18% { transform: rotate(calc(var(--gust) * 0.9deg)); }
-  30% { transform: rotate(calc(var(--gust) * 0.3deg)); }
-  42% { transform: rotate(calc(var(--gust) * 0.7deg)); }
-  70% { transform: rotate(calc(var(--gust) * -0.2deg)); }
+  18% { transform: rotate(calc(var(--air) * var(--gust) * 1deg)); }
+  30% { transform: rotate(calc(var(--air) * var(--gust) * 0.33deg)); }
+  42% { transform: rotate(calc(var(--air) * var(--gust) * 0.77deg)); }
+  70% { transform: rotate(calc(var(--air) * var(--gust) * -0.22deg)); }
 }
 @keyframes vine-sway {
-  0%   { transform: rotate(calc(var(--sway) * -0.25deg)); }
-  40%  { transform: rotate(calc(var(--sway) * 0.15deg)); }
+  0%   { transform: rotate(calc(var(--air) * var(--sway) * -0.33deg)); }
+  40%  { transform: rotate(calc(var(--air) * var(--sway) * 0.2deg)); }
   65%  { transform: rotate(0deg); }
-  100% { transform: rotate(calc(var(--sway) * 0.4deg)); }
+  100% { transform: rotate(calc(var(--air) * var(--sway) * 0.52deg)); }
 }
 @keyframes vine-flutter {
   from { rotate: calc(var(--leaf) * -5deg); }

@@ -206,10 +206,10 @@ const BREEZE = [
   { key: 'swaySpeed', label: 'Balancement des brins, vitesse', min: 20, max: 500, def: 100 },
   { key: 'leaf',      label: 'Frémissement des feuilles, force', max: 800, def: 100 },
   { key: 'leafSpeed', label: 'Frémissement des feuilles, vitesse', min: 20, max: 500, def: 100 },
-  { key: 'gust',      label: "Rafales d'ensemble, force", max: 400, def: 0 },
+  { key: 'gust',      label: "Rafales d'ensemble, force", max: 400, def: 100 },
   { key: 'gustSpeed', label: "Rafales d'ensemble, vitesse", min: 20, max: 500, def: 100 },
 ];
-const BREEZE_KEY = 'jlg-brise';
+const BREEZE_KEY = 'jlg-brise-2';
 const BREEZE_DEFAULTS = Object.fromEntries(BREEZE.map((b) => [b.key, b.def]));
 
 function VineDebug({ svgRef, plant, jump }) {
@@ -370,7 +370,7 @@ function Vine() {
         <g key={i} className={`vine-strand vine-tone-${v.tone}`}
           style={{
             transformOrigin: `${plant.base.x}px ${plant.base.y}px`,
-            animationDuration: `${7 + 5 * rand(i + 900)}s`,
+            animationDuration: `${4.7 + 3.3 * rand(i + 900)}s`,
             animationDelay: `${-12 * rand(i + 910)}s`,
           }}>
           <path className="vine-stem" d={v.d} pathLength="1" />
@@ -378,7 +378,7 @@ function Vine() {
           {v.leaves.map((l, j) => (
             <g key={j} transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.r.toFixed(0)}) scale(${(l.s / 100).toFixed(3)} ${((l.s * l.flip) / 100).toFixed(3)})`}>
               <g className="vine-leaf" style={{
-                animationDuration: `${3.5 + 3 * rand(j + 0.4)}s`,
+                animationDuration: `${2.9 + 2.5 * rand(j + 0.4)}s`,
                 animationDelay: `${-6 * rand(j + 0.8)}s`,
               }}>
                 <path className="leaf-stem" d={LEAVES[l.shape].stem} />
