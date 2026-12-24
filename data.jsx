@@ -50,14 +50,14 @@ const ETUDES = [
 const EXPERIENCES = [
   {
     year: '2026 → à ce jour',
-    title: 'Élève ingénieur en alternance',
+    title: "Ingénieur chargé d'études (apprenti)",
     place: 'VINCI Construction, Bâtiment Nord-Ouest, Saint-Herblain',
     desc: "Alternance menée en parallèle du cycle ingénieur ESB, au sein de la délégation Bâtiment Nord-Ouest de VINCI Construction.",
     tags: ['Bâtiment', 'Construction'],
   },
   {
     year: '2024 → 2026',
-    title: 'Technicien · Projeteur (alternance)',
+    title: 'Technicien-projeteur (apprenti)',
     place: 'SIXENSE Engineering, Vertou',
     desc: "Préparation des interventions sur ouvrages existants : supports de relevés AutoCAD, inspections, diagnostics (relevés géométriques, pathologies, prélèvements, carottages, essais de corrosimétrie). Au bureau : report DAO, mise au propre des plans, structuration des livrables.",
     tags: ['Diagnostic', 'DAO', 'Auscultation', 'Carottage'],

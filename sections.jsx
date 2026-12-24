@@ -53,6 +53,11 @@ function Hero() {
 }
 
 /* --- 02 CV --- */
+const SHOW_TAGS = false; // mots-clés masqués pour le moment, ils restent dans data.jsx
+const Tags = ({ list }) => (
+  <div className="tags">{list.map((t) => <span key={t} className="tag">{t}</span>)}</div>
+);
+
 function CV() {
   return (
     <section className="section cv" id="cv">
@@ -78,9 +83,7 @@ function CV() {
                 <div className="title">{e.title}</div>
                 <div className="place">{e.place}</div>
                 <p className="desc">{e.desc}</p>
-                <div className="tags">
-                  {e.tags.map((t) => <span key={t} className="tag">{t}</span>)}
-                </div>
+                {SHOW_TAGS && <Tags list={e.tags} />}
               </div>
             ))}
           </div>
@@ -95,9 +98,7 @@ function CV() {
                 <div className="title">{e.title}</div>
                 <div className="place">{e.place}</div>
                 <p className="desc">{e.desc}</p>
-                <div className="tags">
-                  {e.tags.map((t) => <span key={t} className="tag">{t}</span>)}
-                </div>
+                {SHOW_TAGS && <Tags list={e.tags} />}
               </div>
             ))}
           </div>

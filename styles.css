@@ -481,10 +481,8 @@ a { color: inherit; }
 
 .cv-head {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 48px;
-  margin-bottom: clamp(40px, 6vh, 80px);
-  align-items: end;
+  gap: clamp(20px, 3vh, 32px);
+  margin-bottom: clamp(40px, 6vh, 72px);
 }
 .cv-title {
   font-size: clamp(40px, 7vw, 96px);
@@ -500,7 +498,7 @@ a { color: inherit; }
   font-size: 16px;
   line-height: 1.65;
   color: var(--on-deep-mute);
-  max-width: 50ch;
+  max-width: 72ch;
 }
 
 .cv-grid {
@@ -1236,8 +1234,8 @@ image-slot {
   .hero-stats { flex-wrap: wrap; gap: 16px 28px; }
 }
 
-/* Place du bouton de descente en bas de l'accueil */
-@media (min-width: 641px) { #accueil { padding-bottom: 116px; } }
+/* Place du bouton de descente en bas de la section */
+@media (min-width: 641px) { #accueil, #cv { padding-bottom: 116px; } }
 
 /* Écrans d'ordinateur peu hauts : accueil et entreprise tiennent en entier, bouton compris */
 @media (min-width: 1101px) and (max-height: 860px) {
