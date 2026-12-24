@@ -1,5 +1,4 @@
 /* === Sections ======================================================= */
-const { useState: useStateS, useMemo } = React;
 
 /* ——— 01 Accueil ———————————————————————————————————————————————— */
 function Hero() {
@@ -114,57 +113,17 @@ function CV() {
         </div>
       </div>
 
-      <ScrollNext targetId="sae" label="Mes SAÉ" />
-    </section>
-  );
-}
-
-/* ——— 03 SAÉ ——————————————————————————————————————————————————— */
-function SAESection({ onOpen }) {
-  const [sem, setSem] = useStateS(1);
-  const filtered = useMemo(() => SAE.filter((s) => s.sem === sem), [sem]);
-
-  return (
-    <section className="section sae" id="sae">
-      <GridRules />
-      <SectionMeta num="03" label="Fiches SAÉ — Situations d'apprentissage" />
-
-      <div className="sae-head">
-        <div className="title-row">
-          <h2>Mes SAÉ, <em>exercices pratiques.</em></h2>
-          <p className="lead">
-            Les SAÉ structurent la formation en BUT Génie Civil. En moyenne 6 par semestre,
-            chacune un projet se rapprochant du concret ; structure, organisation de chantier, résistance des matériaux, diagnostic.
-            Cliquez sur une carte pour voir le détail, les livrables et le bilan.
-          </p>
-        </div>
-
-        <div className="semester-tabs" role="tablist">
-          {[1, 2, 3, 4].map((n) => (
-            <button key={n} onClick={() => setSem(n)} className={sem === n ? 'active' : ''}>
-              Semestre {n}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="sae-grid">
-        {filtered.map((s) => (
-          <SAECard key={s.num} sae={s} onOpen={onOpen} />
-        ))}
-      </div>
-
       <ScrollNext targetId="entreprise" label="Mon entreprise" />
     </section>
   );
 }
 
-/* ——— 04 Entreprise ———————————————————————————————————————————— */
+/* ——— 03 Entreprise ———————————————————————————————————————————— */
 function Company() {
   return (
     <section className="section company" id="entreprise">
       <GridRules />
-      <SectionMeta num="04" label="Présentation entreprise — SIXENSE" />
+      <SectionMeta num="03" label="Présentation entreprise — SIXENSE" />
 
       <div className="company-grid">
         <div className="company-text">
@@ -210,6 +169,6 @@ function Company() {
   );
 }
 
-/* ——— 05 Projet personnel — stashé dans _stash/project-section.jsx ——— */
+/* ——— Projet personnel — stashé dans _stash/project-section.jsx ——— */
 /* eslint-disable-next-line */
-Object.assign(window, { Hero, CV, SAESection, Company });
+Object.assign(window, { Hero, CV, Company });

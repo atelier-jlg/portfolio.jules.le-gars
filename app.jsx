@@ -11,7 +11,6 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
 
 function App() {
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
-  const [activeSae, setActiveSae] = useStateApp(null);
   const [activeSection, setActiveSection] = useStateApp('accueil');
 
   /* Apply direction / density / theme to root */
@@ -56,11 +55,9 @@ function App() {
       <main>
         <Hero />
         <CV />
-        <SAESection onOpen={setActiveSae} />
         <Company />
         <Footer />
       </main>
-      <SAEModal sae={activeSae} onClose={() => setActiveSae(null)} />
 
       <TweaksPanel title="Tweaks">
         <TweakSection label="Direction visuelle" />

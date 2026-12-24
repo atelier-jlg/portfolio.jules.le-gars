@@ -1,9 +1,5 @@
 /* === Composants partagés ============================================ */
 const { useState, useEffect, useRef, useCallback } = React;
-if (typeof pdfjsLib !== 'undefined') {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
-}
 
 /* ——— Filets de grille architecturale ————————————————————————————— */
 function GridRules({ cols = 12 }) {
@@ -120,222 +116,6 @@ function Carousel({ photos }) {
 
 }
 
-/* ——— Card PDF thumb (lazy — charge seulement quand visible) ————————— */
-function CardPDFThumb({ src }) {
-  const canvasRef = useRef(null);
-  const wrapRef   = useRef(null);
-  const [loaded, setLoaded] = useState(false);
-  const [active, setActive] = useState(false);
-
-  /* IntersectionObserver : ne déclenche le rendu qu'à l'approche du viewport */
-  useEffect(() => {
-    if (!wrapRef.current) return;
-    const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setActive(true); obs.disconnect(); } },
-      { rootMargin: '300px' }
-    );
-    obs.observe(wrapRef.current);
-    return () => obs.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!active || !src || typeof pdfjsLib === 'undefined') return;
-    let cancelled = false;
-    pdfjsLib.getDocument(src).promise
-      .then(pdf => pdf.getPage(1))
-      .then(page => {
-        if (cancelled) return;
-        const w   = wrapRef.current ? wrapRef.current.clientWidth : 240;
-        const vp0 = page.getViewport({ scale: 1 });
-        const vp  = page.getViewport({ scale: w / vp0.width });
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        canvas.width  = vp.width;
-        canvas.height = vp.height;
-        return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-      })
-      .then(() => { if (!cancelled) setLoaded(true); })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, [active, src]);
-
-  return (
-    <div ref={wrapRef} style={{ position: 'absolute', inset: 0 }}>
-      <canvas ref={canvasRef} className={`card-pdf-canvas${loaded ? ' loaded' : ''}`} />
-    </div>);
-}
-
-/* ——— SAÉ Card (réduit) ————————————————————————————————————————— */
-function SAECard({ sae, onOpen }) {
-  const firstPdf = sae.livrables.find(l => l.path && l.ext === 'PDF');
-  return (
-    <article className="sae-card" onClick={() => onOpen(sae)}>
-      <div className="num">
-        <span className="sem">S{sae.sem}</span>SAÉ {sae.num}
-      </div>
-      <h3>{sae.title}</h3>
-      <p className="blurb">{sae.short}</p>
-      <div className="preview">
-        {firstPdf && <CardPDFThumb src={firstPdf.path} />}
-        <span className="label">Aperçu — {sae.previewLabels[0]}</span>
-      </div>
-      <div className="more">Voir plus</div>
-    </article>);
-
-}
-
-function PDFThumb({ src, label }) {
-  const canvasRef = useRef(null);
-  const wrapRef  = useRef(null);
-  const [loaded, setLoaded] = useState(false);
-  const [error,  setError]  = useState(false);
-
-  useEffect(() => {
-    if (!src || typeof pdfjsLib === 'undefined') { setError(true); return; }
-    let cancelled = false;
-
-    pdfjsLib.getDocument(src).promise
-      .then(pdf => pdf.getPage(1))
-      .then(page => {
-        if (cancelled) return;
-        /* Scale pour remplir exactement la largeur du conteneur */
-        const w   = wrapRef.current ? wrapRef.current.clientWidth : 280;
-        const vp0 = page.getViewport({ scale: 1 });
-        const vp  = page.getViewport({ scale: w / vp0.width });
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        canvas.width  = vp.width;
-        canvas.height = vp.height;
-        return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-      })
-      .then(() => { if (!cancelled) setLoaded(true); })
-      .catch(() => { if (!cancelled) setError(true); });
-
-    return () => { cancelled = true; };
-  }, [src]);
-
-  return (
-    <div className="preview-tile">
-      <div className="preview-canvas-wrap" ref={wrapRef}>
-        {error
-          ? <span className="preview-na">Aperçu indisponible</span>
-          : <canvas ref={canvasRef} className={loaded ? 'loaded' : ''} />}
-      </div>
-      <span className="label">{label}</span>
-    </div>);
-}
-
-/* ——— SAÉ Modal (développé) ——————————————————————————————————————— */
-function SAEModal({ sae, onClose }) {
-  // Esc to close
-  useEffect(() => {
-    if (!sae) return;
-    const onKey = (e) => {if (e.key === 'Escape') onClose();};
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [sae, onClose]);
-
-  return (
-    <>
-      <div className={`modal-backdrop ${sae ? 'open' : ''}`} onClick={onClose} />
-      <div className={`modal ${sae ? 'open' : ''}`} aria-hidden={!sae}>
-        {sae &&
-        <>
-            <button className="modal-close" onClick={onClose} aria-label="Fermer">×</button>
-            <div className="modal-body">
-              <div className="modal-num">
-                <span className="sem">Semestre {sae.sem}</span>
-                <span className="sep" />
-                <span>SAÉ {sae.num}</span>
-              </div>
-              <h2>{sae.title}</h2>
-              <p className="modal-intro">{sae.intro}</p>
-
-              {/* Compétences */}
-              <div className="modal-section">
-                <h3>Compétences travaillées</h3>
-                <div className="skills-table">
-                  <div className="row head">
-                    <span>Code</span>
-                    <span>Compétence</span>
-                    <span style={{ textAlign: 'right' }}>Auto-évaluation</span>
-                  </div>
-                  {sae.competences.map((c) =>
-                <div className="row" key={c.code}>
-                      <span className="code">{c.code}</span>
-                      <span className="name">{COMPETENCES_LIB[c.code]}</span>
-                      <span className="level">
-                        {[1, 2, 3].map((n) =>
-                    <span key={n} className={`pip ${n <= c.level ? 'on' : ''}`} />
-                    )}
-                      </span>
-                    </div>
-                )}
-                </div>
-              </div>
-
-              {/* Livrables */}
-              <div className="modal-section">
-                <h3>Livrables · téléchargeables</h3>
-                <div className="deliverables">
-                  {sae.livrables.map((l, i) =>
-                <a key={i}
-                   className={`deliverable${l.path ? '' : ' deliverable-na'}`}
-                   href={l.path || '#'}
-                   target={l.path ? '_blank' : undefined}
-                   rel={l.path ? 'noopener noreferrer' : undefined}
-                   onClick={!l.path ? (e) => e.preventDefault() : undefined}>
-                      <div className="meta">
-                        <span className="name">{l.name}</span>
-                        <span className="ext">{l.ext}</span>
-                      </div>
-                      <span className="dl">↓</span>
-                    </a>
-                )}
-                </div>
-              </div>
-
-              {/* Aperçus */}
-              <div className="modal-section">
-                <h3>Aperçus des livrables</h3>
-                <div className="previews">
-                  {sae.livrables.filter(l => l.path && l.ext === 'PDF').length > 0
-                    ? sae.livrables.filter(l => l.path && l.ext === 'PDF').map((l, i) =>
-                      <PDFThumb key={i} src={l.path} label={l.name} />)
-                    : <p style={{ color: 'var(--ink-mute)', fontSize: 'var(--step-0)' }}>
-                        Aucun aperçu disponible.
-                    </p>
-                }
-            </div>
-          </div>
-
-              {/* Bilan */}
-              <div className="modal-section">
-                <h3>Bilan de la SAÉ</h3>
-                <div className="bilan">
-                  <h4>« {sae.bilan.split('.')[0]}. »</h4>
-                  <div className="quote">
-                    <p>{sae.bilan}</p>
-                    <p>Mise en lien avec les matières du BUT Génie Civil : étude technique, matériaux, mécanique des structures, organisation de chantier.</p>
-                  </div>
-                </div>
-              </div>
-
-              <button className="btn" onClick={onClose} style={{ marginTop: 24 }}>
-                <span>← Voir moins</span>
-              </button>
-            </div>
-          </>
-        }
-      </div>
-    </>);
-
-}
-
 /* ——— Footer / Contact ———————————————————————————————————————————— */
 const CONTACT_EMAIL = 'jules.le-gars.contact@pm.me';
 
@@ -361,7 +141,7 @@ function Footer() {
   return (
     <footer className="footer section" id="contact">
       <GridRules />
-      <SectionMeta num="05" label="Contact — discutons" />
+      <SectionMeta num="04" label="Contact — discutons" />
       <div className="footer-mark" aria-hidden="true">JLG</div>
 
       <div className="footer-body">
@@ -428,5 +208,5 @@ function Footer() {
 }
 
 Object.assign(window, {
-  GridRules, SectionMeta, Header, ScrollNext, Carousel, CardPDFThumb, SAECard, SAEModal, Footer
+  GridRules, SectionMeta, Header, ScrollNext, Carousel, Footer
 });

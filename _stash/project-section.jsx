@@ -5,9 +5,9 @@
       (et l'exporter via Object.assign(window, { ..., Project }))
    2. Ajouter <Project /> dans app.jsx entre <Company /> et <Footer />
    3. Dans data.jsx, remettre la ligne projet dans NAV_SECTIONS :
-        { id: 'projet', num: '05', label: 'Projet' },
-      et repasser Contact à num: '06'.
-   4. Dans components.jsx Footer(), repasser SectionMeta num="06".
+        { id: 'projet', num: '04', label: 'Projet' },
+      et repasser Contact à num: '05'.
+   4. Dans components.jsx Footer(), repasser SectionMeta num="05".
    5. Dans sections.jsx Company(), repasser ScrollNext à
         targetId="projet" label="Mon projet"
    ==================================================================== */
@@ -16,7 +16,7 @@ function Project() {
   return (
     <section className="section project" id="projet">
       <GridRules />
-      <SectionMeta num="05" label="Projet personnel — Maîtrise d'œuvre" />
+      <SectionMeta num="04" label="Projet personnel — Maîtrise d'œuvre" />
 
       <div className="project-head">
         <h2>
