@@ -212,17 +212,8 @@ function Footer() {
       <div className="footer-mark" aria-hidden="true">JLG</div>
 
       <div className="footer-body">
-        <div className="footer-eyebrow">
-          <span>Ce qui m'anime</span>
-        </div>
-        <div className="availability-tags">
-          <span>Bureau d'études structure</span>
-          <span>Conception bois</span>
-          <span>Construction durable</span>
-        </div>
-
         <h2 className="footer-cta">
-          Bâtissons<br />
+          Bâtissons <br className="br-small" />
           quelque chose<br />
           <em>ensemble.</em>
         </h2>
@@ -235,14 +226,10 @@ function Footer() {
           
           <div className="email-card-top">
             <span className="lbl">Écrivez-moi</span>
-            <span className="hint">
-              <span className="hint-dot" />
-              {copied ? 'Copié dans le presse-papier' : 'Cliquez pour copier'}
-            </span>
+            <span className="copied" role="status">{copied ? 'Adresse copiée' : ''}</span>
           </div>
-          <div className="email-card-value">{CONTACT_EMAIL}</div>
           <div className="email-card-bottom">
-            <span className="sub">…ou ouvrir directement votre client mail</span>
+            <div className="email-card-value">{CONTACT_EMAIL}</div>
             <a
               href={`mailto:${CONTACT_EMAIL}?subject=Portfolio%20%3A%20`}
               className="mail-btn"
