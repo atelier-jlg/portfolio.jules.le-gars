@@ -17,10 +17,16 @@
   --accent:       #b87645;       /* terracotta / ocre brûlé */
   --accent-soft:  #d49b6a;
   --accent-text:  #96502f;       /* accent lisible en petit texte */
-  /* Textes des sections vertes, valables de jour comme de nuit */
-  --on-deep:        #f0ebe0;
-  --on-deep-mute:   #adb7a1;
-  --on-deep-accent: #dc9c7f;
+  /* Sections vertes (Parcours, Contact) : sauge clair le jour, vert profond la nuit */
+  --deep:           #c1cab0;
+  --on-deep:        #1a1d16;
+  --on-deep-soft:   #2c3126;
+  --on-deep-mute:   #434a3a;
+  --on-deep-accent: #7d3b20;
+  --deep-line:      rgba(45, 53, 40, 0.26);
+  --deep-panel:     rgba(255, 255, 255, 0.26);
+  --deep-mark:      rgba(45, 53, 40, 0.05);
+  --deep-shadow:    rgba(45, 53, 40, 0.16);
   --paper-shadow: 0 1px 0 rgba(45, 53, 40, 0.06),
                   0 2px 8px rgba(45, 53, 40, 0.04);
 
@@ -82,6 +88,15 @@
   --rule:         #3d4337;
   --grain-opacity: 0.10;
   --accent-text:  #dc9c7f;
+  --deep:           #2d3528;
+  --on-deep:        #f0ebe0;
+  --on-deep-soft:   #cfccbf;
+  --on-deep-mute:   #adb7a1;
+  --on-deep-accent: #dc9c7f;
+  --deep-line:      rgba(151, 161, 139, 0.28);
+  --deep-panel:     rgba(240, 235, 224, 0.05);
+  --deep-mark:      rgba(151, 161, 139, 0.07);
+  --deep-shadow:    rgba(0, 0, 0, 0.25);
   color-scheme: dark;
 }
 
@@ -437,13 +452,13 @@ a { color: inherit; }
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: flex-end;
+  justify-content: center;
   padding-top: 24px;
 }
 .hero-photo-frame {
   width: 100%;
-  flex: 1;
-  min-height: 420px;
+  aspect-ratio: 4 / 5;
+  max-height: calc(100vh - 264px);
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--cream-2);
@@ -454,7 +469,7 @@ a { color: inherit; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 25%;
+  object-position: center 20%;
   display: block;
   /* subtle warm tone to harmonise with cream paper */
   filter: saturate(0.92) contrast(1.02);
@@ -474,10 +489,10 @@ a { color: inherit; }
    Section 2 - CV
    ==================================================================== */
 .cv {
-  background: var(--olive-deep);
+  background: var(--deep);
   color: var(--on-deep);
 }
-.cv .grid-rules > span { border-left-color: rgba(151, 161, 139, 0.18); }
+.cv .grid-rules > span { border-left-color: var(--deep-line); opacity: 0.5; }
 
 .cv-head {
   display: grid;
@@ -522,7 +537,7 @@ a { color: inherit; }
 .timeline {
   position: relative;
   padding-left: 24px;
-  border-left: 1px solid rgba(151, 161, 139, 0.3);
+  border-left: 1px solid var(--deep-line);
   display: flex;
   flex-direction: column;
   gap: 36px;
@@ -561,7 +576,7 @@ a { color: inherit; }
 .timeline-item .desc {
   font-size: 14px;
   line-height: 1.55;
-  color: rgba(240, 235, 224, 0.78);
+  color: var(--on-deep-soft);
 }
 .timeline-item .tags {
   display: flex; flex-wrap: wrap; gap: 6px;
@@ -573,7 +588,7 @@ a { color: inherit; }
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 3px 8px;
-  border: 1px solid rgba(151, 161, 139, 0.35);
+  border: 1px solid var(--deep-line);
   border-radius: 999px;
   color: var(--on-deep-mute);
 }
@@ -687,7 +702,7 @@ a { color: inherit; }
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--on-deep);
+  color: #f0ebe0;
   background: rgba(45, 53, 40, 0.6);
   padding: 8px 12px;
   border-radius: 6px;
@@ -769,7 +784,7 @@ a { color: inherit; }
   display: flex;
   align-items: flex-end;
   padding: 32px;
-  color: var(--on-deep);
+  color: #f0ebe0;
 }
 .project-main image-slot {
   position: absolute;
@@ -790,18 +805,18 @@ a { color: inherit; }
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--on-deep-accent);
+  color: #dc9c7f;
   margin-bottom: 10px;
 }
 .project-main h3 {
   font-size: clamp(28px, 3.5vw, 44px);
-  color: var(--on-deep);
+  color: #f0ebe0;
   letter-spacing: -0.02em;
   margin-bottom: 8px;
 }
 .project-main .sub {
   font-size: 14px;
-  color: var(--on-deep-mute);
+  color: #adb7a1;
 }
 
 .project-side {
@@ -832,7 +847,7 @@ a { color: inherit; }
   width: 48px; height: 48px;
   border-radius: 10px;
   background: var(--olive);
-  color: var(--on-deep);
+  color: #f0ebe0;
   display: flex; align-items: center; justify-content: center;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -868,7 +883,7 @@ a { color: inherit; }
    Footer / Contact - composition éditoriale avec interaction copier
    ==================================================================== */
 .footer {
-  background: var(--olive-deep);
+  background: var(--deep);
   color: var(--on-deep);
   scroll-snap-align: end;
   padding: clamp(88px, 10vh, 120px) var(--gutter) 32px;
@@ -879,7 +894,7 @@ a { color: inherit; }
   position: relative;
   overflow: hidden;
 }
-.footer .grid-rules > span { border-left-color: rgba(151, 161, 139, 0.12); }
+.footer .grid-rules > span { border-left-color: var(--deep-line); opacity: 0.4; }
 
 /* Monogramme géant en filigrane */
 .footer-mark {
@@ -891,7 +906,7 @@ a { color: inherit; }
   font-weight: 600;
   letter-spacing: -0.07em;
   line-height: 0.82;
-  color: rgba(151, 161, 139, 0.07);
+  color: var(--deep-mark);
   pointer-events: none;
   z-index: 0;
   user-select: none;
@@ -930,7 +945,7 @@ a { color: inherit; }
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 8px 14px;
-  border: 1px solid rgba(151, 161, 139, 0.3);
+  border: 1px solid var(--deep-line);
   border-radius: 999px;
   color: var(--on-deep-mute);
   transition: border-color var(--t-fast), color var(--t-fast);
@@ -970,7 +985,7 @@ a { color: inherit; }
   gap: 18px;
   width: 100%;
   transition: transform var(--t-soft), box-shadow var(--t-soft), background var(--t-soft);
-  box-shadow: 0 6px 30px rgba(0,0,0,0.22);
+  box-shadow: 0 6px 30px var(--deep-shadow);
   position: relative;
   overflow: hidden;
   margin-top: 16px;
@@ -984,7 +999,7 @@ a { color: inherit; }
 }
 .email-card:hover {
   transform: translateY(-3px) rotate(-0.2deg);
-  box-shadow: 0 14px 44px rgba(0,0,0,0.28);
+  box-shadow: 0 14px 44px var(--deep-shadow);
 }
 .email-card.is-copied {
   background: var(--accent-soft);
@@ -1069,8 +1084,8 @@ a { color: inherit; }
   margin-top: 8px;
 }
 .chip {
-  background: rgba(240, 235, 224, 0.04);
-  border: 1px solid rgba(151, 161, 139, 0.22);
+  background: var(--deep-panel);
+  border: 1px solid var(--deep-line);
   border-radius: 14px;
   padding: 18px 22px;
   display: flex;
@@ -1121,7 +1136,7 @@ a { color: inherit; }
 .footer-bottom {
   margin-top: 56px;
   padding-top: 24px;
-  border-top: 1px solid rgba(151, 161, 139, 0.2);
+  border-top: 1px solid var(--deep-line);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1202,7 +1217,6 @@ image-slot {
    ==================================================================== */
 @media (max-width: 1100px) {
   .hero { grid-template-columns: 1fr; }
-  .hero-photo-frame { min-height: 280px; }
   .cv-head, .cv-grid, .company-grid, .project-grid, .project-head { grid-template-columns: minmax(0, 1fr); }
   html { scroll-snap-type: none; }
   .nav-toggle { display: inline-flex; align-items: center; }
@@ -1243,7 +1257,6 @@ image-slot {
   .hero-text, .hero-photo { padding-top: 1.4vh; }
   .hero-bio { font-size: clamp(15px, 2.2vh, 18px); line-height: 1.5; margin-top: 2vh; }
   .hero-bottom { margin-top: 1.6vh; }
-  .hero-photo-frame { min-height: 0; }
   .company-text h2 { font-size: min(6vw, 8.5vh); margin-bottom: 2vh; }
   .company-text .lead { font-size: clamp(15px, 2.2vh, 18px); line-height: 1.5; margin-bottom: 1.8vh; }
   .company-text .body { font-size: 14px; line-height: 1.5; }
