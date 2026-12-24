@@ -19,7 +19,7 @@ function App() {
     // 'blend' = our default mix (no specific direction)
     root.setAttribute('data-direction', t.direction);
     root.setAttribute('data-density', t.density);
-    root.setAttribute('data-theme', t.dark ? 'dark' : 'light');
+    root.setAttribute('data-mode', t.dark ? 'nuit' : 'jour');
     root.style.setProperty('--accent', t.accent);
     // Generate softer accent automatically
     root.style.setProperty('--accent-soft', shadeColor(t.accent, 20));
@@ -51,7 +51,8 @@ function App() {
 
   return (
     <>
-      <Header activeId={activeSection} onNavClick={handleNav} />
+      <Header activeId={activeSection} onNavClick={handleNav}
+              dark={t.dark} onToggleDark={() => setTweak('dark', !t.dark)} />
       <Vine />
       <main>
         <Hero />

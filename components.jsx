@@ -11,7 +11,7 @@ function GridRules({ cols = 12 }) {
 }
 
 /* --- Header --- */
-function Header({ activeId, onNavClick }) {
+function Header({ activeId, onNavClick, dark, onToggleDark }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -41,6 +41,10 @@ function Header({ activeId, onNavClick }) {
         {menuOpen ? 'Fermer' : 'Menu'}
       </button>
       <nav id="nav-principale" className={`nav ${menuOpen ? 'open' : ''}`}>
+        <button type="button" className="theme-toggle" onClick={onToggleDark}
+                aria-label={dark ? 'Passer en mode jour' : 'Passer en mode nuit'}>
+          {dark ? 'Jour' : 'Nuit'}
+        </button>
         {NAV_SECTIONS.map((s) =>
         <a key={s.id}
         href={`#${s.id}`}

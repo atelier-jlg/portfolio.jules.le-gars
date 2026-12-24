@@ -16,6 +16,11 @@
   --rule:         #c8c0a8;       /* filets de grille */
   --accent:       #b87645;       /* terracotta / ocre brûlé */
   --accent-soft:  #d49b6a;
+  --accent-text:  #96502f;       /* accent lisible en petit texte */
+  /* Textes des sections vertes, valables de jour comme de nuit */
+  --on-deep:        #f0ebe0;
+  --on-deep-mute:   #adb7a1;
+  --on-deep-accent: #dc9c7f;
   --paper-shadow: 0 1px 0 rgba(45, 53, 40, 0.06),
                   0 2px 8px rgba(45, 53, 40, 0.04);
 
@@ -65,17 +70,19 @@
 [data-density="compact"] { --section-pad-y: clamp(32px, 5vh, 56px); }
 
 /* - Dark mode --- */
-[data-theme="dark"] {
+[data-mode="nuit"] {
   --cream:        #1a1d16;
   --cream-2:      #232720;
   --cream-3:      #2f342a;
   --olive:        #97a18b;
-  --olive-deep:   #4a5641;
-  --olive-soft:   #d9cfb9;
+  --olive-deep:   #2d3528;
+  --olive-soft:   #7f8a74;
   --ink:          #ece6d6;
   --ink-mute:     #a39d8a;
   --rule:         #3d4337;
   --grain-opacity: 0.10;
+  --accent-text:  #dc9c7f;
+  color-scheme: dark;
 }
 
 /* ====================================================================
@@ -112,7 +119,7 @@ body::before {
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0.18 0 0 0 0 0.20 0 0 0 0 0.14 0 0 0 0.55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 }
-[data-theme="dark"] body::before { mix-blend-mode: screen; }
+[data-mode="nuit"] body::before { mix-blend-mode: screen; }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
@@ -212,10 +219,27 @@ a { color: inherit; }
   background: color-mix(in oklab, var(--rule) 35%, transparent);
 }
 .nav .num {
-  color: var(--accent);
+  color: var(--accent-text);
   margin-right: 8px;
   font-weight: 500;
 }
+
+/* Bouton jour / nuit (temporaire) */
+.theme-toggle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink-mute);
+  border-radius: 999px;
+  padding: 7px 14px;
+  margin-right: 10px;
+  cursor: pointer;
+}
+.theme-toggle:hover { background: color-mix(in oklab, var(--rule) 35%, transparent); }
+[data-mode="nuit"] .header-logo img { filter: brightness(2.1) saturate(0.8); }
 
 /* Bouton menu (petits écrans uniquement) */
 .nav-toggle {
@@ -381,7 +405,7 @@ a { color: inherit; }
    ==================================================================== */
 .cv {
   background: var(--olive-deep);
-  color: var(--cream);
+  color: var(--on-deep);
 }
 .cv .grid-rules > span { border-left-color: rgba(151, 161, 139, 0.18); }
 
@@ -394,18 +418,18 @@ a { color: inherit; }
 }
 .cv-title {
   font-size: clamp(40px, 7vw, 96px);
-  color: var(--cream);
+  color: var(--on-deep);
   letter-spacing: -0.035em;
 }
 .cv-title em {
   font-style: normal;
-  color: var(--olive-soft);
+  color: var(--on-deep-mute);
   font-weight: 400;
 }
 .cv-intro {
   font-size: 16px;
   line-height: 1.65;
-  color: var(--olive-soft);
+  color: var(--on-deep-mute);
   max-width: 50ch;
 }
 
@@ -420,7 +444,7 @@ a { color: inherit; }
   font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--olive-soft);
+  color: var(--on-deep-mute);
   margin-bottom: 24px;
   display: flex;
   align-items: center;
@@ -451,19 +475,19 @@ a { color: inherit; }
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.08em;
-  color: var(--accent-soft);
+  color: var(--on-deep-accent);
   margin-bottom: 4px;
 }
 .timeline-item .title {
   font-family: var(--font-display);
   font-size: 22px;
-  color: var(--cream);
+  color: var(--on-deep);
   letter-spacing: -0.015em;
   margin-bottom: 4px;
 }
 .timeline-item .place {
   font-size: 14px;
-  color: var(--olive-soft);
+  color: var(--on-deep-mute);
   margin-bottom: 8px;
 }
 .timeline-item .desc {
@@ -483,7 +507,7 @@ a { color: inherit; }
   padding: 3px 8px;
   border: 1px solid rgba(151, 161, 139, 0.35);
   border-radius: 999px;
-  color: var(--olive-soft);
+  color: var(--on-deep-mute);
 }
 
 /* ====================================================================
@@ -595,7 +619,7 @@ a { color: inherit; }
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--cream);
+  color: var(--on-deep);
   background: rgba(45, 53, 40, 0.6);
   padding: 8px 12px;
   border-radius: 6px;
@@ -677,7 +701,7 @@ a { color: inherit; }
   display: flex;
   align-items: flex-end;
   padding: 32px;
-  color: var(--cream);
+  color: var(--on-deep);
 }
 .project-main image-slot {
   position: absolute;
@@ -698,18 +722,18 @@ a { color: inherit; }
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent-soft);
+  color: var(--on-deep-accent);
   margin-bottom: 10px;
 }
 .project-main h3 {
   font-size: clamp(28px, 3.5vw, 44px);
-  color: var(--cream);
+  color: var(--on-deep);
   letter-spacing: -0.02em;
   margin-bottom: 8px;
 }
 .project-main .sub {
   font-size: 14px;
-  color: var(--olive-soft);
+  color: var(--on-deep-mute);
 }
 
 .project-side {
@@ -740,7 +764,7 @@ a { color: inherit; }
   width: 48px; height: 48px;
   border-radius: 10px;
   background: var(--olive);
-  color: var(--cream);
+  color: var(--on-deep);
   display: flex; align-items: center; justify-content: center;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -777,7 +801,7 @@ a { color: inherit; }
    ==================================================================== */
 .footer {
   background: var(--olive-deep);
-  color: var(--cream);
+  color: var(--on-deep);
   scroll-snap-align: end;
   padding: clamp(64px, 10vh, 120px) var(--gutter) 32px;
   min-height: 100vh;
@@ -822,7 +846,7 @@ a { color: inherit; }
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--olive-soft);
+  color: var(--on-deep-mute);
   display: flex;
   align-items: center;
   gap: 14px;
@@ -840,17 +864,17 @@ a { color: inherit; }
   padding: 8px 14px;
   border: 1px solid rgba(151, 161, 139, 0.3);
   border-radius: 999px;
-  color: var(--olive-soft);
+  color: var(--on-deep-mute);
   transition: border-color var(--t-fast), color var(--t-fast);
 }
-.availability-tags span:hover { border-color: var(--olive-soft); color: var(--cream); }
+.availability-tags span:hover { border-color: var(--olive-soft); color: var(--on-deep); }
 
 /* Le gros CTA */
 .footer-cta {
   font-size: clamp(48px, 9vw, 144px);
   letter-spacing: -0.04em;
   line-height: 0.92;
-  color: var(--cream);
+  color: var(--on-deep);
   font-family: var(--font-display);
   font-weight: 600;
   max-width: 14ch;
@@ -858,7 +882,7 @@ a { color: inherit; }
 }
 .footer-cta em {
   font-style: normal;
-  color: var(--accent-soft);
+  color: var(--on-deep-accent);
   font-weight: 400;
 }
 
@@ -985,7 +1009,7 @@ a { color: inherit; }
   flex-direction: column;
   gap: 6px;
   text-decoration: none;
-  color: var(--cream);
+  color: var(--on-deep);
   transition: background var(--t-fast), border-color var(--t-fast);
 }
 .chip-link { cursor: pointer; }
@@ -998,7 +1022,7 @@ a { color: inherit; }
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--olive-soft);
+  color: var(--on-deep-mute);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1007,7 +1031,7 @@ a { color: inherit; }
   font-family: var(--font-display);
   font-size: 22px;
   letter-spacing: -0.015em;
-  color: var(--cream);
+  color: var(--on-deep);
 }
 .chip-live .v {
   font-size: 18px;
@@ -1037,7 +1061,7 @@ a { color: inherit; }
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--olive-soft);
+  color: var(--on-deep-mute);
   position: relative;
   z-index: 1;
   gap: 16px;
@@ -1077,7 +1101,7 @@ a { color: inherit; }
   width: 28px; height: 28px;
   border-radius: 999px;
   background: var(--accent);
-  color: var(--ink);
+  color: #fff;
   display: flex; align-items: center; justify-content: center;
   font-size: 14px;
   font-weight: 600;
@@ -1119,6 +1143,7 @@ image-slot {
     border-bottom: 1px solid var(--rule);
   }
   .nav.open a { padding: 14px; }
+  .theme-toggle { min-height: 44px; margin: 0 0 8px; }
 }
 @media (max-width: 640px) {
   .footer-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
