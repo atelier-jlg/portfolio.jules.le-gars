@@ -29,7 +29,7 @@ function Header({ activeId, onNavClick, dark, onToggleDark }) {
         <img src="assets/logo.png" alt="Jules Le Gars" />
         <div>
           <div className="name">Jules Le Gars</div>
-          <div className="role">Génie Civil · Construction Durable</div>
+          <div className="role">Élève ingénieur en conception bois</div>
         </div>
       </a>
       <button

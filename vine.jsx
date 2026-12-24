@@ -50,22 +50,29 @@ function wisteriaLeaf({ pairs, bend, len, wide, open, tip, stagger }) {
   const stem = 70;
   const at = (t) => [stem * t, bend * t * t];
   const slope = (t) => Math.atan2(2 * bend * t, stem);
-  let blades = '', veins = '';
-  const leaflet = (t, turn, len, wide) => {
-    const [x, y] = at(t), a = slope(t) + turn;
+  const ranks = []; // une paire de folioles par rang, de la base vers le bout
+  const leaflet = (t, turn, len, wide, rank) => {
+    const [x0, y0] = at(t), a = slope(t) + turn;
+    const x = x0 - rank.x, y = y0 - rank.y; // repère local : la foliole grandit depuis la tige
     const p = (u, v) => `${f(x + len * (u * Math.cos(a) - v * Math.sin(a)))} ${f(y + len * (u * Math.sin(a) + v * Math.cos(a)))}`;
-    blades += `M${p(0.03, 0)}C${p(0.2, -wide)} ${p(0.58, -wide)} ${p(1, 0)}C${p(0.58, wide)} ${p(0.2, wide)} ${p(0.03, 0)}Z`;
-    veins += `M${p(0.1, 0)}L${p(0.8, 0)}`;
+    rank.blades += `M${p(0.03, 0)}C${p(0.2, -wide)} ${p(0.58, -wide)} ${p(1, 0)}C${p(0.58, wide)} ${p(0.2, wide)} ${p(0.03, 0)}Z`;
+    rank.veins += `M${p(0.1, 0)}L${p(0.8, 0)}`;
+  };
+  const newRank = (t) => {
+    const [x, y] = at(t);
+    ranks.push({ x, y, blades: '', veins: '' });
+    return ranks[ranks.length - 1];
   };
   for (let i = 0; i < pairs; i++) {
     const u = i / (pairs - 1), t = 0.24 + 0.62 * u;
     const size = len * (0.8 + 0.25 * Math.sin(Math.PI * (0.25 + 0.6 * u))); // plus longues au milieu
     const turn = open * (1 - 0.34 * u);                                     // plus fermées vers le bout
-    leaflet(t, -turn, size, wide);
-    leaflet(t + stagger, turn, size * 0.95, wide);
+    const rank = newRank(t);
+    leaflet(t, -turn, size, wide, rank);
+    leaflet(t + stagger, turn, size * 0.95, wide, rank);
   }
-  leaflet(1, 0, tip, wide);
-  return { stem: `M0 0Q${f(stem / 2)} 0 ${stem} ${f(bend)}`, blades, veins };
+  leaflet(1, 0, tip, wide, newRank(1));
+  return { stem: `M0 0Q${f(stem / 2)} 0 ${stem} ${f(bend)}`, ranks };
 }
 /* Quatre modèles, répartis au hasard */
 const LEAVES = [
@@ -142,6 +149,41 @@ function taper(d, w0, w1) {
   return 'M' + [...left, ...right].map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z';
 }
 
+/* Grappes de fleurs, qui poussent une fois la liane complète, de haut en bas.
+   Brin porteur et hauteur sur la page (0 en haut, 1 en bas), par ordre de priorité :
+   avec 3 grappes, on garde les 3 premières. */
+const VINE_FLOWERS = [
+  { strand: 4, y: 0.30 }, { strand: 2, y: 0.59 }, { strand: 1, y: 0.86 }, { strand: 0, y: 0.73 },
+  { strand: 3, y: 0.45 }, { strand: 4, y: 0.14 }, { strand: 0, y: 0.80 }, { strand: 3, y: 0.38 },
+  { strand: 4, y: 0.22 }, { strand: 0, y: 0.92 }, { strand: 3, y: 0.52 }, { strand: 2, y: 0.66 },
+];
+const FLOWER_COUNT = 3;
+const FLOWER_SPREAD = 14;       // secondes entre la première et la dernière grappe
+const VINE_END = VINE_DURATION + FLOWER_SPREAD;
+
+/* Une grappe de glycine : axe pendant de 100 unités, fleurs ouvertes en haut, boutons au bout */
+function growRaceme(seed) {
+  const bend = 12 * rand(seed) - 6;
+  const count = 26;
+  const florets = [];
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1), r = seed + i * 1.7;
+    const y = 12 + 86 * t;
+    const spread = 13 * Math.pow(1 - t, 0.75) + 1;
+    const lane = [-1, 0.55, -0.35, 1][i % 4];
+    florets.push({
+      x: bend * (y / 100) ** 2 + lane * spread * (0.75 + 0.4 * rand(r)),
+      y: y + 4 * rand(r + 0.3) - 2,
+      s: (1 - 0.6 * t) * (0.85 + 0.3 * rand(r + 0.6)),
+      a: -lane * 38 * (1 - 0.5 * t) + 16 * rand(r + 0.9) - 8,
+      bud: t > 0.72,
+      tone: Math.min(2, Math.floor(t * 2.2 + 0.8 * rand(r + 0.45))), // plus violettes vers le bout
+      i,
+    });
+  }
+  return { axis: `M0 0Q0 50 ${bend.toFixed(1)} 100`, florets: florets.reverse() }; // celles du haut passent devant
+}
+
 function buildVines() {
   const w = document.documentElement.clientWidth;
   const h = window.innerHeight;
@@ -180,7 +222,7 @@ function buildVines() {
     }
     const d = smoothPath(pts);
     vines.push({
-      d, tone: s.tone, delay: s.delay,
+      d, tone: s.tone, delay: s.delay, flowers: [],
       leaves: growLeaves(d, size, n * 100, (26 + 9 * n) * k),
       bark: growBark(d, s.trunk * k, (edge - start) * 1.5),
     });
@@ -196,6 +238,21 @@ function buildVines() {
     return taper(smoothPath(pts), width * k, 0.5);
   });
 
+  /* Fleurs : accrochées aux brins, elles pendent à la verticale */
+  const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  VINE_FLOWERS.forEach((spot, n) => {
+    const strand = Math.min(spot.strand, vines.length - 1); // un brin de moins sur petit écran
+    const vine = vines[strand];
+    const at = Math.min(0.96, spot.y / VINE_STRANDS[strand].reach + 0.05 * rand(n + 700) - 0.025);
+    probe.setAttribute('d', vine.d);
+    const p = probe.getPointAtLength(probe.getTotalLength() * at);
+    vine.flowers.push({
+      x: p.x, y: p.y, n, start: VINE_DURATION + spot.y * FLOWER_SPREAD,
+      s: (small ? 30 : Math.min(66, 38 + gutter * 0.22)) * (0.85 + 0.3 * rand(n + 710)),
+      ...growRaceme(n * 90 + 720),
+    });
+  });
+
   return { vines, base, wood: roots };
 }
 
@@ -203,6 +260,8 @@ function buildVines() {
    Les valeurs retenues iront dans styles.css (section Brise). */
 const BREEZE = [
   { key: 'grow',      label: 'Pousse, vitesse', min: 20, max: 1000, def: 100 },
+  { key: 'flowers',   label: 'Fleurs, nombre de grappes', max: 12, step: 1, unit: '', def: FLOWER_COUNT },
+  { key: 'flower',    label: 'Fleurs, taille', min: 40, max: 200, def: 100 },
   { key: 'sway',      label: 'Balancement des brins, force', max: 800, def: 100 },
   { key: 'swaySpeed', label: 'Balancement des brins, vitesse', min: 20, max: 500, def: 100 },
   { key: 'leaf',      label: 'Frémissement des feuilles, force', max: 800, def: 100 },
@@ -214,7 +273,7 @@ const growTime = (percent) => { // durée totale de la pousse
   const s = Math.round((VINE_DURATION * 100) / percent);
   return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${String(s % 60).padStart(2, '0')}` : ''}`;
 };
-const BREEZE_KEY = 'jlg-brise-2';
+const BREEZE_KEY = 'jlg-brise-4';
 const BREEZE_DEFAULTS = Object.fromEntries(BREEZE.map((b) => [b.key, b.def]));
 
 function VineDebug({ svgRef, plant, jump, speedRef }) {
@@ -223,12 +282,14 @@ function VineDebug({ svgRef, plant, jump, speedRef }) {
     catch (_) { return BREEZE_DEFAULTS; }
   });
   const [copied, setCopied] = React.useState(false);
-  const summary = BREEZE.map((b) => `${b.label} : ${v[b.key]} %${b.key === 'grow' ? ` (${growTime(v.grow)})` : ''}`).join('\n');
+  const summary = BREEZE.map((b) => `${b.label} : ${v[b.key]}${b.unit ?? ' %'}${b.key === 'grow' ? ` (${growTime(v.grow)})` : ''}`).join('\n');
 
   React.useEffect(() => {
     const svg = svgRef.current;
     speedRef.current = v.grow / 100;
-    ['sway', 'leaf', 'gust'].forEach((k) => svg.style.setProperty(`--${k}`, v[k] / 100));
+    svg.style.setProperty('--pace', Math.max(0.1, Math.min(2, 100 / v.grow))); // les feuilles suivent le rythme
+    svg.querySelectorAll('.vine-flower').forEach((el) => { el.style.display = Number(el.dataset.n) < v.flowers ? '' : 'none'; });
+    ['sway', 'leaf', 'gust', 'flower'].forEach((k) => svg.style.setProperty(`--${k}`, v[k] / 100));
     /* La vitesse passe par playbackRate : aucun à-coup pendant le réglage.
        Répété, car de nouvelles feuilles s'ouvrent pendant la pousse. */
     const rates = { 'vine-sway': v.swaySpeed, 'vine-flutter': v.leafSpeed, 'vine-gust': v.gustSpeed };
@@ -263,6 +324,7 @@ function VineDebug({ svgRef, plant, jump, speedRef }) {
         <button type="button" onClick={() => jump(0, false)}>Remettre la liane au début</button>
         <button type="button" onClick={() => jump(VINE_HALF, true)}>Liane à la moitié</button>
         <button type="button" onClick={() => jump(VINE_DURATION, false)}>Mettre la liane au complet</button>
+        <button type="button" onClick={() => jump(VINE_END, false)}>Liane en fleurs</button>
       </div>
       <details>
         <summary>Régler le mouvement</summary>
@@ -270,8 +332,8 @@ function VineDebug({ svgRef, plant, jump, speedRef }) {
           {BREEZE.map((b) => (
             <label key={b.key}>
               <span>{b.label}</span>
-              <output>{v[b.key]} %{b.key === 'grow' && ` · ${growTime(v.grow)}`}</output>
-              <input type="range" min={b.min || 0} max={b.max} step="10" value={v[b.key]}
+              <output>{v[b.key]}{b.unit ?? ' %'}{b.key === 'grow' && ` · ${growTime(v.grow)}`}</output>
+              <input type="range" min={b.min || 0} max={b.max} step={b.step || 10} value={v[b.key]}
                      onChange={(e) => { const n = Number(e.target.value); setV((o) => ({ ...o, [b.key]: n })); }} />
             </label>
           ))}
@@ -314,6 +376,7 @@ function Vine() {
         { els: [...g.querySelectorAll('.vine-leaf')], at: vines[i].leaves.map((l) => l.at), opened: 0,
           tints: vines[i].leaves.map((l) => l.tint), steps: [] },
       ],
+      flowers: [...g.querySelectorAll('.vine-flower')].map((el, j) => ({ el, start: vines[i].flowers[j].start })),
       delay: vines[i].delay,
     }));
     const draw = (t) => {
@@ -323,10 +386,15 @@ function Vine() {
         const grown = 1 - Math.pow(1 - local, 1.6); // départ vif, fin lente
         g.stem.style.strokeDashoffset = 1 - grown;
         g.stem.style.visibility = grown > 0 ? 'visible' : 'hidden';
+        g.flowers.forEach((fl) => fl.el.classList.toggle('open', t >= fl.start));
         g.sets.forEach((set) => {
           while (set.opened > 0 && set.at[set.opened - 1] > grown) {
             set.opened -= 1;
             set.els[set.opened].classList.remove('open');
+            if (set.tints) { // prête à renaître en vert tendre
+              set.steps[set.opened] = undefined;
+              set.els[set.opened].style.color = leafColor(0, set.tints[set.opened]);
+            }
           }
           while (set.opened < set.at.length && set.at[set.opened] <= grown) {
             set.els[set.opened].classList.add('open');
@@ -349,7 +417,7 @@ function Vine() {
       elapsedRef.current += speedRef.current * Math.min(0.1, Math.max(0, now - last) / 1000); // en pause si l'onglet est masqué
       last = now;
       draw(elapsedRef.current);
-      if (elapsedRef.current < VINE_DURATION) frame = requestAnimationFrame(tick);
+      if (elapsedRef.current < VINE_END) frame = requestAnimationFrame(tick);
     };
     const run = () => {
       cancelAnimationFrame(frame);
@@ -360,12 +428,15 @@ function Vine() {
     };
     /* Place la pousse à un instant donné (boutons de vérification) */
     jumpRef.current = (seconds, paused) => {
+      svgRef.current.style.setProperty('--rush', seconds > 0 ? 0.15 : 1); // rattrapage rapide
       elapsedRef.current = seconds;
       pausedRef.current = paused;
       run();
     };
-    if (still && elapsedRef.current === 0) elapsedRef.current = VINE_DURATION;
+    if (still && elapsedRef.current === 0) elapsedRef.current = VINE_END;
     run();
+    /* Après un redimensionnement, referme ce qui n'est pas encore atteint */
+    groups.forEach((g) => g.sets.forEach((set) => set.els.slice(set.opened).forEach((el) => el.classList.remove('open'))));
     return () => cancelAnimationFrame(frame);
   }, [plant]);
 
@@ -385,12 +456,37 @@ function Vine() {
           {v.leaves.map((l, j) => (
             <g key={j} transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.r.toFixed(0)}) scale(${(l.s / 100).toFixed(3)} ${((l.s * l.flip) / 100).toFixed(3)})`}>
               <g className="vine-leaf" style={{
+                color: leafColor(0, l.tint),
                 animationDuration: `${2.9 + 2.5 * rand(j + 0.4)}s`,
                 animationDelay: `${-6 * rand(j + 0.8)}s`,
               }}>
-                <path className="leaf-stem" d={LEAVES[l.shape].stem} />
-                <path className="blade" d={LEAVES[l.shape].blades} />
-                <path className="vein" d={LEAVES[l.shape].veins} />
+                <path className="leaf-stem" d={LEAVES[l.shape].stem} pathLength="1" />
+                {LEAVES[l.shape].ranks.map((r, m) => (
+                  <g key={m} className="leaf-rank" style={{ '--x': `${r.x}px`, '--y': `${r.y}px`, '--i': m }}>
+                    <path className="blade" d={r.blades} />
+                    <path className="vein" d={r.veins} />
+                  </g>
+                ))}
+              </g>
+            </g>
+          ))}
+          {v.flowers.map((fl, j) => (
+            <g key={`f${j}`} transform={`translate(${fl.x.toFixed(1)} ${fl.y.toFixed(1)}) scale(${(fl.s / 100).toFixed(3)})`}>
+              <g className="vine-flower" data-n={fl.n} style={{ animationDuration: `${(5 + 2 * rand(j + i + 0.6)).toFixed(1)}s` }}>
+                <path className="flower-axis" d={fl.axis} pathLength="1" />
+                {fl.florets.map((b) => (
+                  <g key={b.i} transform={`translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.a.toFixed(0)}) scale(${b.s.toFixed(2)})`}>
+                    <g className={`floret floret-${b.tone}`} style={{ '--i': b.i }}>
+                      {b.bud
+                        ? <path className="keel" d="M0 -5C4 -4 5 2 1 7C-3 5 -4 -3 0 -5Z" />
+                        : <>
+                            <path className="banner" d="M0 -8C5 -12 12 -8 11 -1C10 5 4 6 0 4C-4 6 -10 5 -11 -1C-12 -8 -5 -12 0 -8Z" />
+                            <path className="spot" d="M0 -5C2.5 -4 3 0 0 3C-3 0 -2.5 -4 0 -5Z" />
+                            <path className="keel" d="M0 1C2 1 4 4 6 8C4 12 1 11 0 8C-1 11 -4 12 -6 8C-4 4 -2 1 0 1Z" />
+                          </>}
+                    </g>
+                  </g>
+                ))}
               </g>
             </g>
           ))}
