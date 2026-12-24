@@ -36,11 +36,11 @@ function App() {
     const sections = document.querySelectorAll('.section');
     const obs = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
-        if (e.isIntersecting && e.intersectionRatio > 0.45) {
+        if (e.isIntersecting) {
           setActiveSection(e.target.id);
         }
       });
-    }, { threshold: [0.45, 0.6] });
+    }, { rootMargin: '-45% 0px -54% 0px' }); // section traversant le milieu de l'écran
     sections.forEach((s) => obs.observe(s));
     return () => obs.disconnect();
   }, []);

@@ -46,7 +46,7 @@ function Hero() {
 
         <div className="hero-photo">
           <div className="hero-photo-frame">
-            <img src="assets/portrait.png" alt="Jules Le Gars" />
+            <img src="assets/portrait.webp" alt="Jules Le Gars" />
           </div>
           <div className="caption">
             <span>JLG · Portrait</span>
@@ -74,7 +74,7 @@ function CV() {
         <p className="cv-intro">
           Du lycée au terrain, j'ai construit un cheminement qui mêle exigence académique
           et terrain. Chaque étape m'a rapproché du métier que je veux exercer :
-          ingénieur, attentif au matériau qui composent l'habitat et aux enjeux environnementaux.
+          ingénieur, attentif aux matériaux qui composent l'habitat et aux enjeux environnementaux.
         </p>
       </div>
 
@@ -185,7 +185,7 @@ function Company() {
           <div className="company-meta">
             <div className="item">
               <div className="k">Mon rôle</div>
-              <div className="v">Apprentis Technicien - Projeteur</div>
+              <div className="v">Apprenti Technicien - Projeteur</div>
             </div>
             <div className="item">
               <div className="k">Depuis</div>

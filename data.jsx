@@ -29,21 +29,21 @@ const ETUDES = [
     year: '2023 → 2024',
     title: 'Classe Préparatoire PTSI',
     place: 'Lycée Livet, Nantes',
-    desc: "Année dense en physique, mathématiques et sciences de l'ingénieur. Une étape exigeante qui a forger ma discipline et confirmé mon attrait pour le concret.",
+    desc: "Année dense en physique, mathématiques et sciences de l'ingénieur. Une étape exigeante qui a forgé ma discipline et confirmé mon attrait pour le concret.",
     tags: ['Maths', 'Physique', 'Sc. Ingénieur'],
   },
   {
     year: '2019 → 2023',
     title: 'Baccalauréat Général',
     place: 'Lycée Livet — spécialités Maths & Sciences de l\'Ingénieur',
-    desc: "Les bases de mon cursus, premières epériences en conception et en ingénierie. Premières rencontres avec la conception.",
+    desc: "Les bases de mon cursus, premières expériences en conception et en ingénierie. Premières rencontres avec la conception.",
     tags: ['Maths', 'SI'],
   },
   {
     year: '2015 → 2017',
     title: 'Découverte de l\'artisanat',
     place: 'Association L\'Outil en Main',
-    desc: "Initiation à l'ébénisterie, à la charpenterie et a bien d'autres corps d'artisanat. Ce fut mon premier contact avec le bois, dont j'ai gardé le goût.",
+    desc: "Initiation à l'ébénisterie, à la charpenterie et à bien d'autres corps d'artisanat. Ce fut mon premier contact avec le bois, dont j'ai gardé le goût.",
     tags: ['Ébénisterie', 'Charpenterie','Artisanat'],
   },
 ];
@@ -207,7 +207,7 @@ const SAE = [
       { name: "Rapport d'étude SAÉ 2.01", ext: 'PDF', path: "SAE/SAE 2.01/Rapport d'étude SAE 2.01 - LE GARS_RAULT_HEGRON_FAGOUR.pdf" },
       { name: 'Tracé — aménagement cellule A9', ext: 'PDF', path: 'SAE/SAE 2.01/TRACÉ.pdf' },
     ],
-    bilan: "Cette SAÉ était l'occasion de travailler en groupe de manière plus avancée que sur d'autres projets ; elle requérait de mettre en œuvre nos connaissances en DAO, chiffrage et modélisation 3D pour proposer l'aménagement d'un bâtiment réservé par un cuisiniste. J'ai eu la charge de la partie 3D et de la mise en forme du rapport. L'utilisation d'un logiciel tiers pour la 3D m'a permis d'exprimer ma créativité plus librement que prévu. La coordination d'équipe était primordiale et ce fût une réussite.",
+    bilan: "Cette SAÉ était l'occasion de travailler en groupe de manière plus avancée que sur d'autres projets ; elle requérait de mettre en œuvre nos connaissances en DAO, chiffrage et modélisation 3D pour proposer l'aménagement d'un bâtiment réservé par un cuisiniste. J'ai eu la charge de la partie 3D et de la mise en forme du rapport. L'utilisation d'un logiciel tiers pour la 3D m'a permis d'exprimer ma créativité plus librement que prévu. La coordination d'équipe était primordiale et ce fut une réussite.",
     previewLabels: ['Vues 3D', 'Plans 2D', 'Chiffrage DQE'],
   },
 
@@ -305,8 +305,8 @@ const SAE = [
     ],
     livrables: [
       { name: 'Rapport environnemental SAÉ 2.07', ext: 'PDF', path: 'SAE/SAE 2.07/Rendu SAE 2.07 - Jules LE GARS Briac RAULT et Angele BERNARD.pdf' },
-      { name: 'Annexe 1 — TP paramètres d\'état', ext: 'PDF', path: "SAE/SAE 2.07/ANNEXE 1 - TP PARAMETRE D'ÉTAT.pdf" },
-      { name: 'Annexe 2 — TP résistance béton', ext: 'PDF', path: 'SAE/SAE 2.07/ANNEXE 2 - TP BÉTON.pdf' },
+      { name: 'Annexe 1 — TP résistance béton', ext: 'PDF', path: 'SAE/SAE 2.07/ANNEXE 1 - TP BÉTON.pdf' },
+      { name: 'Annexe 2 — TP paramètres d\'état', ext: 'PDF', path: "SAE/SAE 2.07/ANNEXE 2 - TP PARAMETRE D'ÉTAT.pdf" },
     ],
     bilan: "Cette SAÉ était un défi dans son organisation puisqu'elle comptait sur l'autonomie des étudiants. Je pense avoir répondu aux différents attendus avec mon groupe lors de la soutenance. Les différents TP étaient une bonne synthèse des matières MX2 et MX3 concernant les matériaux, mais aussi des cours portant sur l'ACV des structures dispensés plus tôt dans l'année.",
     previewLabels: ['Formulation béton', 'Analyse ACV', 'Rapport enviro.'],
@@ -422,15 +422,15 @@ const SAE = [
 ];
 
 const COMPANY_PHOTOS = [
-  { src: 'assets/carousel-2.jpg', caption: "Accès auscultation — sous tablier" },
-  { src: 'assets/carousel-3.jpg', caption: "Inspection détaillée — pont sur la Loire" },
-  { src: 'assets/carousel-4.jpg', caption: "Sous-face de tablier — ouvrage routier" },
-  { src: 'assets/carousel-5.jpg', caption: "Nacelle d'inspection — équipe SIXENSE" },
-  { src: 'assets/carousel-9.jpg', caption: "Engin de visite Barin — déploiement matinal" },
-  { src: 'assets/carousel-6.jpg', caption: "Auscultation visuelle — relevé de pathologies" },
-  { src: 'assets/carousel-7.jpg', caption: "Inspection d'un viaduc à poutres" },
-  { src: 'assets/carousel-8.jpg', caption: "Pont jumeau — circulation maintenue" },
-  { src: 'assets/carousel-1.jpg', caption: "Convoi d'inspection en place sur tablier" },
+  { src: 'assets/carousel-2.webp', caption: "Accès auscultation — sous tablier" },
+  { src: 'assets/carousel-3.webp', caption: "Inspection détaillée — pont sur la Loire" },
+  { src: 'assets/carousel-4.webp', caption: "Sous-face de tablier — ouvrage routier" },
+  { src: 'assets/carousel-5.webp', caption: "Nacelle d'inspection — équipe SIXENSE" },
+  { src: 'assets/carousel-9.webp', caption: "Engin de visite Barin — déploiement matinal" },
+  { src: 'assets/carousel-6.webp', caption: "Auscultation visuelle — relevé de pathologies" },
+  { src: 'assets/carousel-7.webp', caption: "Inspection d'un viaduc à poutres" },
+  { src: 'assets/carousel-8.webp', caption: "Pont jumeau — circulation maintenue" },
+  { src: 'assets/carousel-1.webp', caption: "Convoi d'inspection en place sur tablier" },
 ];
 
 Object.assign(window, {

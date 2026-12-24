@@ -26,21 +26,40 @@ function SectionMeta({ num, label }) {
 
 /* ——— Header ————————————————————————————————————————————————————— */
 function Header({ activeId, onNavClick }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => {if (e.key === 'Escape') setMenuOpen(false);};
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  const go = (id) => {setMenuOpen(false);onNavClick(id);};
+
   return (
     <header className="header">
-      <a href="#accueil" className="header-logo" onClick={(e) => {e.preventDefault();onNavClick('accueil');}}>
+      <a href="#accueil" className="header-logo" onClick={(e) => {e.preventDefault();go('accueil');}}>
         <img src="assets/logo.png" alt="Jules Le Gars" />
         <div>
           <div className="name">Jules Le Gars</div>
           <div className="role">Génie Civil · Construction Durable</div>
         </div>
       </a>
-      <nav className="nav">
+      <button
+        type="button"
+        className="nav-toggle"
+        aria-expanded={menuOpen}
+        aria-controls="nav-principale"
+        onClick={() => setMenuOpen((o) => !o)}>
+        {menuOpen ? 'Fermer' : 'Menu'}
+      </button>
+      <nav id="nav-principale" className={`nav ${menuOpen ? 'open' : ''}`}>
         {NAV_SECTIONS.map((s) =>
         <a key={s.id}
         href={`#${s.id}`}
         className={activeId === s.id ? 'active' : ''}
-        onClick={(e) => {e.preventDefault();onNavClick(s.id);}}>
+        onClick={(e) => {e.preventDefault();go(s.id);}}>
             <span className="num">{s.num}</span>{s.label}
           </a>
         )}
@@ -69,12 +88,16 @@ function Carousel({ photos }) {
   const next = () => setIdx((i) => (i + 1) % photos.length);
   const prev = () => setIdx((i) => (i - 1 + photos.length) % photos.length);
 
+  /* Ne charge que la photo affichée et ses voisines, puis garde celles déjà vues */
+  const seen = useRef(new Set());
+  [idx, idx + 1, idx - 1 + photos.length].forEach((i) => seen.current.add(i % photos.length));
+
   return (
     <div className="carousel">
       <div className="carousel-stage">
         {photos.map((p, i) =>
         <div key={i} className={`carousel-slide ${i === idx ? 'active' : ''}`}>
-            <img src={p.src} alt={p.caption} loading={i === 0 ? 'eager' : 'lazy'} />
+            {seen.current.has(i) && <img src={p.src} alt={p.caption} loading="lazy" />}
             <div className="caption">{String(i + 1).padStart(2, '0')} — {p.caption}</div>
           </div>
         )}
