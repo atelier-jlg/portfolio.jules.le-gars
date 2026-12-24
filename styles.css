@@ -286,6 +286,21 @@ a { color: inherit; }
 .vine-base .wood { fill: #8f7a5f; }
 .vine-bark { fill: none; stroke: #8f7a5f; stroke-linecap: round; opacity: 0; }
 .vine-bark.open { opacity: 1; }
+/* Brise : balancement très léger des brins et frémissement des feuilles */
+@media (prefers-reduced-motion: no-preference) {
+  .vine-strand { animation: vine-sway 9s ease-in-out infinite alternate; }
+  .vine-leaf.open { animation: vine-flutter 5s ease-in-out infinite alternate; }
+}
+@keyframes vine-sway {
+  0%   { transform: rotate(-0.25deg); }
+  40%  { transform: rotate(0.15deg); }
+  65%  { transform: rotate(0deg); }
+  100% { transform: rotate(0.4deg); }
+}
+@keyframes vine-flutter {
+  from { rotate: -5deg; }
+  to   { rotate: 6deg; }
+}
 .vine-tone-0 { --vine: #7b8b6f; }
 .vine-tone-1 { --vine: #66775b; }
 .vine-tone-2 { --vine: #93a083; }

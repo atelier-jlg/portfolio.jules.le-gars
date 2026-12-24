@@ -9,11 +9,11 @@ const VINE_LEAF_GAP = 0.8;     // écart entre feuilles, en tailles de feuille (
 /* Brins. offset : départ autour du pied, en px.
    delay : part de la pousse totale avant que le brin démarre. */
 const VINE_STRANDS = [
-  { offset: 0,  phase: 0.0, amp: 1.0, wave: 1.00, reach: 1.00, delay: 0.00, tone: 0, trunk: 5 },
-  { offset: 6,  phase: 2.1, amp: 1.3, wave: 0.78, reach: 0.97, delay: 0.03, tone: 1, trunk: 4 },
-  { offset: -5, phase: 4.0, amp: 0.8, wave: 1.25, reach: 0.86, delay: 0.10, tone: 2, trunk: 3 },
-  { offset: 10, phase: 5.3, amp: 1.5, wave: 0.62, reach: 0.70, delay: 0.18, tone: 1, trunk: 2.5 },
-  { offset: -9, phase: 1.2, amp: 1.2, wave: 0.90, reach: 0.48, delay: 0.26, tone: 2, trunk: 2.5 },
+  { offset: 0,  reach: 1.00, delay: 0.00, tone: 0, trunk: 5 },
+  { offset: 6,  reach: 0.97, delay: 0.03, tone: 1, trunk: 4 },
+  { offset: -5, reach: 0.86, delay: 0.10, tone: 2, trunk: 3 },
+  { offset: 10, reach: 0.70, delay: 0.18, tone: 1, trunk: 2.5 },
+  { offset: -9, reach: 0.48, delay: 0.26, tone: 2, trunk: 2.5 },
 ];
 
 /* Racines couchées le long de la barre : longueur (négatif = vers la gauche),
@@ -22,8 +22,12 @@ const VINE_ROOTS = [
   [-104, 3, 4], [-78, -5, 3], [-56, 9, 3], [-30, 15, 2.4], [26, -4, 2.4],
 ];
 
-/* Variation stable d'un rang à l'autre (pas de hasard au redimensionnement) */
+/* Variation fixe d'un rang à l'autre : les racines gardent toujours la même forme */
 const vary = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+
+/* Hasard des lianes : nouveau tracé à chaque chargement, conservé au redimensionnement */
+const VINE_SEED = Math.random() * 1000;
+const rand = (n) => vary(n + VINE_SEED);
 
 /* Courbe souple passant par tous les points */
 function smoothPath(pts) {
@@ -45,14 +49,14 @@ function growLeaves(d, size, seed, bare = 0) {
   const total = probe.getTotalLength();
   const leaves = [];
   let side = 1, n = seed;
-  for (let l = bare + size * 0.6; l < total; l += size * VINE_LEAF_GAP * (0.7 + 0.6 * vary(n))) {
+  for (let l = bare + size * 0.6; l < total; l += size * VINE_LEAF_GAP * (0.7 + 0.6 * rand(n))) {
     n += 1;
     const p = probe.getPointAtLength(l), q = probe.getPointAtLength(l + 1);
     const angle = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
     leaves.push({
       x: p.x, y: p.y, at: l / total,
-      s: size * (0.6 + 0.5 * vary(n + 0.3)),
-      r: angle + side * (32 + 42 * vary(n + 0.7)),
+      s: size * (0.6 + 0.5 * rand(n + 0.3)),
+      r: angle + side * (32 + 42 * rand(n + 0.7)),
     });
     side = -side;
   }
@@ -99,8 +103,10 @@ function buildVines() {
   const header = document.querySelector('.header');
   const top = header.getBoundingClientRect().bottom - 1;
   const gutter = parseFloat(getComputedStyle(header).paddingRight); // marge libre de la page
-  const inset = gutter * 0.32, amp = gutter * 0.14, size = gutter * 0.3;
   const small = w < 700;
+  const inset = gutter * (small ? 0.32 : 0.4);  // ligne moyenne des lianes, depuis le bord
+  const amp = gutter * (small ? 0.24 : 0.34);    // ampleur maximale des ondulations
+  const size = gutter * 0.3;    // taille des feuilles
   const k = small ? 0.6 : 1;
 
   /* Le pied se place au bout de « Contact », ou du bouton Menu sur petit écran */
@@ -115,14 +121,17 @@ function buildVines() {
     const pts = [[start, top]];
     const flat = Math.max(2, Math.round((edge - start) / 38));
     for (let i = 1; i < flat; i++) {
-      const x = start + ((edge - start) * i) / flat;
-      pts.push([x, top + 7 * k + amp * (1 + Math.sin(x / 24 + s.phase))]);
+      pts.push([start + ((edge - start) * i) / flat, top + (7 + 13 * rand(n * 40 + i)) * k]);
     }
+    /* Descente : virages d'ampleur et d'espacement irréguliers */
     const end = top + (h - top) * s.reach - 10;
-    const steps = Math.max(3, Math.round((end - top) / 38));
-    for (let i = 0; i <= steps; i++) {
-      const y = top + 26 * k + ((end - top - 26 * k) * i) / steps;
-      pts.push([edge + amp * s.amp * Math.sin((y / 48) * s.wave + s.phase), y]);
+    let y = top + 28 * k, turn = rand(n * 60) < 0.5 ? -1 : 1, i = 0;
+    while (y < end) {
+      const r = n * 70 + i * 3;
+      pts.push([edge + turn * amp * (0.3 + 0.7 * rand(r)), y]);
+      if (rand(r + 1) < 0.85) turn = -turn; // parfois deux courbes du même côté
+      y += gutter * (0.8 + 1.1 * rand(r + 2));
+      i += 1;
     }
     const d = smoothPath(pts);
     vines.push({
@@ -210,12 +219,20 @@ function Vine() {
     <>
     <svg className="vine" ref={svgRef} aria-hidden="true">
       {plant && plant.vines.map((v, i) => (
-        <g key={i} className={`vine-strand vine-tone-${v.tone}`}>
+        <g key={i} className={`vine-strand vine-tone-${v.tone}`}
+          style={{
+            transformOrigin: `${plant.base.x}px ${plant.base.y}px`,
+            animationDuration: `${7 + 5 * rand(i + 900)}s`,
+            animationDelay: `${-12 * rand(i + 910)}s`,
+          }}>
           <path className="vine-stem" d={v.d} pathLength="1" />
           {v.bark.map((b, j) => <path key={`b${j}`} className="vine-bark" d={b.d} strokeWidth={b.w} />)}
           {v.leaves.map((l, j) => (
             <g key={j} transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.r.toFixed(0)}) scale(${(l.s / 20).toFixed(2)})`}>
-              <g className="vine-leaf">
+              <g className="vine-leaf" style={{
+                animationDuration: `${3.5 + 3 * rand(j + 0.4)}s`,
+                animationDelay: `${-6 * rand(j + 0.8)}s`,
+              }}>
                 <path className="blade" d="M0 0C4 -8 13 -8 20 0C13 8 4 8 0 0Z" />
                 <path className="vein" d="M2 0H15" />
               </g>
