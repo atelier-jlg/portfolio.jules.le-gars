@@ -5,7 +5,7 @@
    ==================================================================== */
 const VINE_DURATION = 180;     // secondes pour une pousse complète
 const VINE_HALF = VINE_DURATION * (1 - Math.pow(0.5, 1 / 1.6)); // instant où le brin principal est à mi-longueur
-const VINE_LEAF_GAP = 0.8;     // écart entre feuilles, en tailles de feuille (plus petit = plus dense)
+const VINE_LEAF_GAP = 1.05;    // écart entre feuilles, en longueurs de feuille (plus petit = plus dense)
 
 /* Brins. offset : départ autour du pied, en px.
    delay : part de la pousse totale avant que le brin démarre. */
@@ -43,7 +43,47 @@ function smoothPath(pts) {
   return d;
 }
 
-/* Mesure un tracé et y répartit les feuilles, en alternant les côtés */
+/* Feuille de glycine : une tige arquée, des folioles pointues par paires et une au bout.
+   Dessinée le long de x, sur 100 unités. */
+function wisteriaLeaf({ pairs, bend, len, wide, open, tip, stagger }) {
+  const f = (n) => n.toFixed(1);
+  const stem = 70;
+  const at = (t) => [stem * t, bend * t * t];
+  const slope = (t) => Math.atan2(2 * bend * t, stem);
+  let blades = '', veins = '';
+  const leaflet = (t, turn, len, wide) => {
+    const [x, y] = at(t), a = slope(t) + turn;
+    const p = (u, v) => `${f(x + len * (u * Math.cos(a) - v * Math.sin(a)))} ${f(y + len * (u * Math.sin(a) + v * Math.cos(a)))}`;
+    blades += `M${p(0.03, 0)}C${p(0.2, -wide)} ${p(0.58, -wide)} ${p(1, 0)}C${p(0.58, wide)} ${p(0.2, wide)} ${p(0.03, 0)}Z`;
+    veins += `M${p(0.1, 0)}L${p(0.8, 0)}`;
+  };
+  for (let i = 0; i < pairs; i++) {
+    const u = i / (pairs - 1), t = 0.24 + 0.62 * u;
+    const size = len * (0.8 + 0.25 * Math.sin(Math.PI * (0.25 + 0.6 * u))); // plus longues au milieu
+    const turn = open * (1 - 0.34 * u);                                     // plus fermées vers le bout
+    leaflet(t, -turn, size, wide);
+    leaflet(t + stagger, turn, size * 0.95, wide);
+  }
+  leaflet(1, 0, tip, wide);
+  return { stem: `M0 0Q${f(stem / 2)} 0 ${stem} ${f(bend)}`, blades, veins };
+}
+/* Quatre modèles, répartis au hasard */
+const LEAVES = [
+  wisteriaLeaf({ pairs: 4, bend: 18, len: 40, wide: 0.26, open: 1.12, tip: 36, stagger: 0.03 }), // classique, bien arquée
+  wisteriaLeaf({ pairs: 3, bend: 10, len: 47, wide: 0.31, open: 1.05, tip: 44, stagger: 0.02 }), // large, folioles rondes
+  wisteriaLeaf({ pairs: 5, bend: 24, len: 34, wide: 0.21, open: 1.2,  tip: 30, stagger: 0.02 }), // fine et élancée
+  wisteriaLeaf({ pairs: 3, bend: 28, len: 40, wide: 0.27, open: 0.85, tip: 46, stagger: 0.13 }), // souple, folioles décalées
+];
+
+/* Couleur d'une feuille selon son âge (0 : elle s'ouvre, 1 : adulte).
+   Vert tendre au départ, vert profond ensuite, avec une nuance propre à chaque feuille. */
+const LEAF_STEPS = 24;
+const leafColor = (age, tint) => {
+  const mix = (a, b) => a + (b - a) * age;
+  return `hsl(${(mix(80, 104) + tint.h).toFixed(0)} ${(mix(36, 15) + tint.s).toFixed(0)}% ${(mix(66, 37) + tint.l).toFixed(0)}%)`;
+};
+
+/* Mesure un tracé et y répartit les feuilles, qui retombent en alternant les côtés */
 function growLeaves(d, size, seed, bare = 0) {
   const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   probe.setAttribute('d', d);
@@ -52,12 +92,16 @@ function growLeaves(d, size, seed, bare = 0) {
   let side = 1, n = seed;
   for (let l = bare + size * 0.6; l < total; l += size * VINE_LEAF_GAP * (0.7 + 0.6 * rand(n))) {
     n += 1;
-    const p = probe.getPointAtLength(l), q = probe.getPointAtLength(l + 1);
-    const angle = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
+    const p = probe.getPointAtLength(l);
+    /* Écart à la verticale, plus faible à gauche pour ne pas gagner sur le contenu */
+    const lean = side > 0 ? 8 + 20 * rand(n + 0.7) : -(20 + 45 * rand(n + 0.7));
     leaves.push({
       x: p.x, y: p.y, at: l / total,
-      s: size * (0.6 + 0.5 * rand(n + 0.3)),
-      r: angle + side * (32 + 42 * rand(n + 0.7)),
+      s: size * (0.75 + 0.35 * rand(n + 0.3)),
+      r: 90 + lean,
+      flip: side > 0 ? -1 : 1, // la pointe se courbe vers le bas
+      shape: Math.floor(rand(n + 0.5) * LEAVES.length) % LEAVES.length,
+      tint: { h: 20 * rand(n + 0.15) - 10, s: 10 * rand(n + 0.25) - 5, l: 13 * rand(n + 0.85) - 5 },
     });
     side = -side;
   }
@@ -105,9 +149,9 @@ function buildVines() {
   const top = header.getBoundingClientRect().bottom - 1;
   const gutter = parseFloat(getComputedStyle(header).paddingRight); // marge libre de la page
   const small = w < 700;
-  const inset = gutter * (small ? 0.3 : 0.35);  // ligne moyenne des lianes, depuis le bord
-  const amp = gutter * (small ? 0.2 : 0.21);    // ampleur maximale des ondulations
-  const size = small ? 7 : Math.min(18, 10 + gutter * 0.07); // taille des feuilles
+  const inset = gutter * (small ? 0.27 : 0.33);  // ligne moyenne des lianes, depuis le bord
+  const amp = gutter * (small ? 0.18 : 0.19);    // ampleur maximale des ondulations
+  const size = small ? 17 : Math.min(40, 18 + gutter * 0.19); // longueur des feuilles
   const k = small ? 0.6 : 1;
 
   /* Le pied se place au bout de « Contact », ou du bouton Menu sur petit écran */
@@ -260,7 +304,8 @@ function Vine() {
       /* tronçons de bois et feuilles, chacun révélé quand la tige l'atteint */
       sets: [
         { els: [...g.querySelectorAll('.vine-bark')], at: vines[i].bark.map((b) => b.at), opened: 0 },
-        { els: [...g.querySelectorAll('.vine-leaf')], at: vines[i].leaves.map((l) => l.at), opened: 0 },
+        { els: [...g.querySelectorAll('.vine-leaf')], at: vines[i].leaves.map((l) => l.at), opened: 0,
+          tints: vines[i].leaves.map((l) => l.tint), steps: [] },
       ],
       delay: vines[i].delay,
     }));
@@ -279,6 +324,13 @@ function Vine() {
           while (set.opened < set.at.length && set.at[set.opened] <= grown) {
             set.els[set.opened].classList.add('open');
             set.opened += 1;
+          }
+          if (!set.tints) return;
+          for (let k = 0; k < set.opened; k++) { // les feuilles foncent en vieillissant
+            const step = Math.round(LEAF_STEPS * Math.min(1, (grown - set.at[k]) / 0.55));
+            if (set.steps[k] === step) continue;
+            set.steps[k] = step;
+            set.els[k].style.color = leafColor(step / LEAF_STEPS, set.tints[k]);
           }
         });
       });
@@ -324,13 +376,14 @@ function Vine() {
           <path className="vine-stem" d={v.d} pathLength="1" />
           {v.bark.map((b, j) => <path key={`b${j}`} className="vine-bark" d={b.d} strokeWidth={b.w} />)}
           {v.leaves.map((l, j) => (
-            <g key={j} transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.r.toFixed(0)}) scale(${(l.s / 20).toFixed(2)})`}>
+            <g key={j} transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.r.toFixed(0)}) scale(${(l.s / 100).toFixed(3)} ${((l.s * l.flip) / 100).toFixed(3)})`}>
               <g className="vine-leaf" style={{
                 animationDuration: `${3.5 + 3 * rand(j + 0.4)}s`,
                 animationDelay: `${-6 * rand(j + 0.8)}s`,
               }}>
-                <path className="blade" d="M0 0C4 -8 13 -8 20 0C13 8 4 8 0 0Z" />
-                <path className="vein" d="M2 0H15" />
+                <path className="leaf-stem" d={LEAVES[l.shape].stem} />
+                <path className="blade" d={LEAVES[l.shape].blades} />
+                <path className="vein" d={LEAVES[l.shape].veins} />
               </g>
             </g>
           ))}

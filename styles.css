@@ -277,9 +277,9 @@ a { color: inherit; }
   stroke-dasharray: 1 1;
   stroke-dashoffset: 1;
 }
-.vine-leaf { transform: scale(0); transition: transform 900ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+.vine-leaf { transform: scale(0); transition: transform 900ms cubic-bezier(0.34, 1.4, 0.64, 1), color 1500ms linear; }
 .vine-leaf.open { transform: scale(1); }
-.vine-leaf .blade { fill: var(--vine); }
+.vine-leaf .blade { fill: currentColor; }
 .vine-base { z-index: 101; }
 .header:has(.nav.open) ~ .vine-base { display: none; }
 .vine-base { opacity: 0.6; }
@@ -314,7 +314,8 @@ a { color: inherit; }
 .vine-tone-0 { --vine: #7b8b6f; }
 .vine-tone-1 { --vine: #66775b; }
 .vine-tone-2 { --vine: #93a083; }
-.vine-leaf .vein { fill: none; stroke: var(--cream); stroke-width: 1; opacity: 0.5; }
+.vine-leaf .leaf-stem { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.vine-leaf .vein { fill: none; stroke: var(--cream); stroke-width: 1.4; opacity: 0.45; }
 /* TEMPORAIRE : panneau de vérification de la liane */
 .vine-debug {
   position: fixed;
