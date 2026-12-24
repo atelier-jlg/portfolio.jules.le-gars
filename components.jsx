@@ -11,9 +11,9 @@ function GridRules({ cols = 12 }) {
 }
 
 /* --- Header --- */
-/* Petite tige sous le nom : elle pousse avec la lecture de la page et fleurit à la fin */
+/* Petite tige sous le nom : elle pousse avec la lecture de la page */
 const TWIG_LEAVES = [ // position sur la tige, x, y, angle
-  [0.10, 13, 7.6, -48], [0.24, 30, 7.2, 42], [0.42, 52, 8.4, -44], [0.58, 71, 7.6, 40], [0.75, 91, 6, -46],
+  [0.10, 13, 7.6, -48], [0.24, 30, 7.2, 42], [0.42, 52, 8.4, -44], [0.58, 71, 7.6, 40], [0.75, 91, 6, -46], [0.98, 113, 6.8, 8],
 ];
 function NameTwig() {
   const ref = useRef(null);
@@ -39,12 +39,6 @@ function NameTwig() {
           <path className="twig-part twig-leaf" data-at={at} d="M0 0C2 -3.4 6.5 -3.4 10 0C6.5 3.4 2 3.4 0 0Z" />
         </g>
       ))}
-      <g transform="translate(115 7)">
-        <g className="twig-part twig-flower" data-at="0.985">
-          <circle cx="-2" cy="0" r="2.8" /><circle cx="2.4" cy="0.4" r="2.6" />
-          <circle cx="0.4" cy="3.6" r="2.3" /><circle cx="0.8" cy="6.8" r="1.5" />
-        </g>
-      </g>
     </svg>
   );
 }
