@@ -104,9 +104,9 @@ function buildVines() {
   const top = header.getBoundingClientRect().bottom - 1;
   const gutter = parseFloat(getComputedStyle(header).paddingRight); // marge libre de la page
   const small = w < 700;
-  const inset = gutter * (small ? 0.32 : 0.4);  // ligne moyenne des lianes, depuis le bord
-  const amp = gutter * (small ? 0.24 : 0.34);    // ampleur maximale des ondulations
-  const size = gutter * 0.3;    // taille des feuilles
+  const inset = gutter * (small ? 0.36 : 0.45);  // ligne moyenne des lianes, depuis le bord
+  const amp = gutter * (small ? 0.28 : 0.32);    // ampleur maximale des ondulations
+  const size = small ? 8 : Math.min(20, 11 + gutter * 0.08); // taille des feuilles
   const k = small ? 0.6 : 1;
 
   /* Le pied se place au bout de « Contact », ou du bouton Menu sur petit écran */
@@ -130,7 +130,7 @@ function buildVines() {
       const r = n * 70 + i * 3;
       pts.push([edge + turn * amp * (0.3 + 0.7 * rand(r)), y]);
       if (rand(r + 1) < 0.85) turn = -turn; // parfois deux courbes du même côté
-      y += gutter * (0.8 + 1.1 * rand(r + 2));
+      y += Math.min(gutter, 72) * (0.8 + 1.1 * rand(r + 2));
       i += 1;
     }
     const d = smoothPath(pts);

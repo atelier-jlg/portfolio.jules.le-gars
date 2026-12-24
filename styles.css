@@ -41,7 +41,7 @@
   --step-8:   9rem;       /* 144px - mega */
 
   /* - Espace --- */
-  --gutter:   clamp(24px, 4vw, 64px);
+  --gutter:   clamp(30px, 7vw, 120px);  /* marges latérales, les lianes y poussent */
   --section-pad-y: clamp(48px, 8vh, 96px);
 
   --radius:   10px;
