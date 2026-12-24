@@ -4,6 +4,7 @@
    le temps passe. La pousse repart de zéro à chaque chargement.
    ==================================================================== */
 const VINE_DURATION = 180;     // secondes pour une pousse complète
+const VINE_HALF = VINE_DURATION * (1 - Math.pow(0.5, 1 / 1.6)); // instant où le brin principal est à mi-longueur
 const VINE_LEAF_GAP = 0.8;     // écart entre feuilles, en tailles de feuille (plus petit = plus dense)
 
 /* Brins. offset : départ autour du pied, en px.
@@ -158,6 +159,8 @@ function Vine() {
   const [plant, setPlant] = React.useState(null);
   const svgRef = React.useRef(null);
   const elapsedRef = React.useRef(0); // conservé si la fenêtre est redimensionnée
+  const pausedRef = React.useRef(false);
+  const jumpRef = React.useRef(() => {});
 
   /* Recalcule les tracés quand la fenêtre change */
   React.useEffect(() => {
@@ -189,6 +192,10 @@ function Vine() {
         g.stem.style.strokeDashoffset = 1 - grown;
         g.stem.style.visibility = grown > 0 ? 'visible' : 'hidden';
         g.sets.forEach((set) => {
+          while (set.opened > 0 && set.at[set.opened - 1] > grown) {
+            set.opened -= 1;
+            set.els[set.opened].classList.remove('open');
+          }
           while (set.opened < set.at.length && set.at[set.opened] <= grown) {
             set.els[set.opened].classList.add('open');
             set.opened += 1;
@@ -197,21 +204,29 @@ function Vine() {
       });
     };
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      draw(VINE_DURATION);
-      return;
-    }
-    let elapsed = elapsedRef.current;
-    let last = performance.now(), frame;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let last, frame;
     const tick = (now) => {
-      elapsed += Math.min(0.1, Math.max(0, now - last) / 1000); // en pause si l'onglet est masqué
+      elapsedRef.current += Math.min(0.1, Math.max(0, now - last) / 1000); // en pause si l'onglet est masqué
       last = now;
-      elapsedRef.current = elapsed;
-      draw(elapsed);
-      if (elapsed < VINE_DURATION) frame = requestAnimationFrame(tick);
+      draw(elapsedRef.current);
+      if (elapsedRef.current < VINE_DURATION) frame = requestAnimationFrame(tick);
     };
-    draw(elapsed);
-    frame = requestAnimationFrame(tick);
+    const run = () => {
+      cancelAnimationFrame(frame);
+      draw(elapsedRef.current);
+      if (still || pausedRef.current) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+    /* Place la pousse à un instant donné (boutons de vérification) */
+    jumpRef.current = (seconds, paused) => {
+      elapsedRef.current = seconds;
+      pausedRef.current = paused;
+      run();
+    };
+    if (still && elapsedRef.current === 0) elapsedRef.current = VINE_DURATION;
+    run();
     return () => cancelAnimationFrame(frame);
   }, [plant]);
 
@@ -245,6 +260,12 @@ function Vine() {
     <svg className="vine vine-base" aria-hidden="true">
       {plant && plant.wood.map((d, i) => <path key={i} className="wood" d={d} />)}
     </svg>
+    {/* TEMPORAIRE : boutons de vérification, à retirer avant la mise en ligne */}
+    <div className="vine-debug">
+      <button type="button" onClick={() => jumpRef.current(0, false)}>Remettre la liane au début</button>
+      <button type="button" onClick={() => jumpRef.current(VINE_HALF, true)}>Liane à la moitié</button>
+      <button type="button" onClick={() => jumpRef.current(VINE_DURATION, false)}>Mettre la liane au complet</button>
+    </div>
     </>
   );
 }

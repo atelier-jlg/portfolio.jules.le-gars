@@ -305,6 +305,32 @@ a { color: inherit; }
 .vine-tone-1 { --vine: #66775b; }
 .vine-tone-2 { --vine: #93a083; }
 .vine-leaf .vein { fill: none; stroke: var(--cream); stroke-width: 1; opacity: 0.5; }
+/* TEMPORAIRE : boutons de vérification de la liane */
+.vine-debug {
+  position: fixed;
+  left: 50%; bottom: 12px;
+  transform: translateX(-50%);
+  width: max-content;
+  z-index: 102;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  background: var(--cream-2);
+  border: 1px dashed var(--ink-mute);
+  border-radius: var(--radius);
+}
+.vine-debug button {
+  font: 500 13px var(--font-body);
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px solid var(--ink-mute);
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.vine-debug button:hover { background: var(--cream-3); }
 @media print { .vine { display: none; } }
 
 /* ====================================================================
