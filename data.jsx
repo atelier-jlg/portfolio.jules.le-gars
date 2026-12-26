@@ -14,14 +14,14 @@ const ETUDES = [
     year: '2026 → à ce jour',
     title: 'Cycle Ingénieur ESB',
     place: 'École Supérieure du Bois, Nantes | En alternance, parcours Construction',
-    desc: "Cycle ingénieur orienté conception et dimensionnement de structures bois, construction durable et résistance des matériaux. Une suite naturelle au BUT, vers une expertise plus pointue.",
+    desc: "Cycle ingénieur orienté conception et dimensionnement de structures bois, construction durable et résistance des matériaux. Une suite naturelle au DUT, vers une expertise plus pointue.",
     tags: ['Conception bois', 'RDM', 'Construction durable'],
   },
   {
     year: '2024 → 2026',
-    title: 'BUT Génie Civil & Construction Durable',
+    title: 'DUT Génie Civil & Construction Durable',
     place: 'IUT de Saint-Nazaire | En alternance',
-    desc: "Dimensionnement, topographie, mécanique des structures, matériaux, gestion de chantier, diagnostic. Une formation pensée pour le concret, validée en alternance.",
+    desc: "Dimensionnement, topographie, mécanique des structures, matériaux, gestion de chantier, diagnostic. Un DUT validé en deux ans, puis une admission à l'École Supérieure du Bois sur concours.",
     tags: ['Structures', 'Topographie', 'Matériaux', 'Chantier'],
   },
   {
@@ -40,9 +40,9 @@ const ETUDES = [
   },
   {
     year: '2015 → 2017',
-    title: 'Découverte de l\'artisanat',
+    title: 'Brevet d\'artisanat Découverte',
     place: 'Association L\'Outil en Main',
-    desc: "Initiation à l'ébénisterie, à la charpenterie et à bien d'autres corps d'artisanat. Ce fut mon premier contact avec le bois, dont j'ai gardé le goût.",
+    desc: "Deux ans à passer d'un atelier à l'autre, de la pâtisserie à la mécanique de précision. La charpente et l'ébénisterie ont été mon premier contact avec le bois, dont j'ai gardé le goût.",
     tags: ['Ébénisterie', 'Charpenterie','Artisanat'],
   },
 ];
@@ -50,10 +50,10 @@ const ETUDES = [
 const EXPERIENCES = [
   {
     year: '2026 → à ce jour',
-    title: "Ingénieur chargé d'études (apprenti)",
+    title: "Chargé d'études structures bois/béton (apprenti)",
     place: 'VINCI Construction, Bâtiment Nord-Ouest, Saint-Herblain',
-    desc: "Alternance menée en parallèle du cycle ingénieur ESB, au sein de la délégation Bâtiment Nord-Ouest de VINCI Construction.",
-    tags: ['Bâtiment', 'Construction'],
+    desc: "Développement d'un outil interne de calcul de structures bois. Côté béton, dimensionnement d'éléments structuraux par la modélisation : descentes de charges, ferraillage, études sismiques. Recalculs sur l'existant en cas d'ajout de surcharge ou de changement d'usage.",
+    tags: ['Structures bois', 'Béton armé', 'Existant'],
   },
   {
     year: '2024 → 2026',

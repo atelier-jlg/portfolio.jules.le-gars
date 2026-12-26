@@ -132,8 +132,8 @@ function Company() {
 
           <div className="company-meta">
             <div className="item">
-              <div className="k">Mon statut</div>
-              <div className="v">Élève ingénieur en apprentissage</div>
+              <div className="k">Mon poste</div>
+              <div className="v">Chargé d'études structures bois/béton</div>
             </div>
             <div className="item">
               <div className="k">Période</div>
